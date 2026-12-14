@@ -1,27 +1,33 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-14T10:44:08Z",
+  "generatedAt": "2026-12-14T10:54:25Z",
   "bookCount": 2,
   "books": [
     {
       "id": "cet6-liuxiaoyan",
       "title": "26英语六级 · 你还在背单词吗（刘晓艳）",
-      "subtitle": "按 Unit / Lesson 整理的六级核心词群听写词库（已入库 Unit 1 Lesson 1）",
+      "subtitle": "按 Unit / Lesson 整理的六级核心词群听写词库（已入库 Unit 1 全部 4 课 · 250 词）",
       "sourceNote": "整理自《26英语六级你还在背单词吗》（刘晓艳）词表，仅保留词条、音标与简明释义用于个人听写",
       "defaultAccent": "us",
       "accentsAvailable": [
         "us",
         "uk"
       ],
-      "sectionCount": 2,
+      "sectionCount": 8,
       "unitCount": 1,
-      "lessonCount": 1,
-      "wordCount": 42,
+      "lessonCount": 4,
+      "wordCount": 250,
       "updatedAt": "2026-12-14",
       "path": "books/cet6-liuxiaoyan/book.json",
       "sectionTitles": [
         "Unit 1 · Lesson 1 · 核心主词",
-        "Unit 1 · Lesson 1 · 拓展词（扩）"
+        "Unit 1 · Lesson 1 · 拓展词（扩）",
+        "Unit 1 · Lesson 2 · 核心主词",
+        "Unit 1 · Lesson 2 · 拓展词（扩）",
+        "Unit 1 · Lesson 3 · 核心主词",
+        "Unit 1 · Lesson 3 · 拓展词（扩）",
+        "Unit 1 · Lesson 4 · 核心主词",
+        "Unit 1 · Lesson 4 · 拓展词（扩）"
       ],
       "unitTitles": [
         "Unit 1"

@@ -1,7 +1,7 @@
 {
   "id": "cet6-liuxiaoyan",
   "title": "26英语六级 · 你还在背单词吗（刘晓艳）",
-  "subtitle": "按 Unit / Lesson 整理的六级核心词群听写词库（已入库 Unit 1 Lesson 1）",
+  "subtitle": "按 Unit / Lesson 整理的六级核心词群听写词库（已入库 Unit 1 全部 4 课 · 250 词）",
   "sourceNote": "整理自《26英语六级你还在背单词吗》（刘晓艳）词表，仅保留词条、音标与简明释义用于个人听写",
   "defaultAccent": "us",
   "updatedAt": "2026-12-14",
@@ -584,6 +584,2864 @@
           "audio": {
             "us": "audio/us/u01l01-ext14.mp3",
             "uk": "audio/uk/u01l01-ext14.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "u01-l02",
+      "unit": "Unit 1",
+      "lesson": "Lesson 2",
+      "category": "核心主词",
+      "title": "Unit 1 · Lesson 2 · 核心主词",
+      "words": [
+        {
+          "id": "u01l02-01",
+          "word": "surface",
+          "tts_text": "surface",
+          "phonetic_us": "/ˈsɜːrfɪs/",
+          "phonetic_uk": "/ˈsɜːfɪs/",
+          "pos": "n./v.",
+          "meaning": "n. 表面；v. 升到水面；显露，暴露",
+          "audio": {
+            "us": "audio/us/u01l02-01.mp3",
+            "uk": "audio/uk/u01l02-01.mp3"
+          }
+        },
+        {
+          "id": "u01l02-02",
+          "word": "surf",
+          "tts_text": "surf",
+          "phonetic_us": "/sɜːrf/",
+          "phonetic_uk": "/sɜːf/",
+          "pos": "v./n.",
+          "meaning": "v. 冲浪；漫游；n. 激浪",
+          "audio": {
+            "us": "audio/us/u01l02-02.mp3",
+            "uk": "audio/uk/u01l02-02.mp3"
+          }
+        },
+        {
+          "id": "u01l02-03",
+          "word": "surplus",
+          "tts_text": "surplus",
+          "phonetic_us": "/ˈsɜːrpləs/",
+          "phonetic_uk": "/ˈsɜːpləs/",
+          "pos": "n./adj.",
+          "meaning": "n. 剩余，过剩；adj. 过剩的，剩余的",
+          "audio": {
+            "us": "audio/us/u01l02-03.mp3",
+            "uk": "audio/uk/u01l02-03.mp3"
+          }
+        },
+        {
+          "id": "u01l02-04",
+          "word": "surpass",
+          "tts_text": "surpass",
+          "phonetic_us": "/sərˈpæs/",
+          "phonetic_uk": "/səˈpɑːs/",
+          "pos": "v.",
+          "meaning": "超过；胜过，优于",
+          "audio": {
+            "us": "audio/us/u01l02-04.mp3",
+            "uk": "audio/uk/u01l02-04.mp3"
+          }
+        },
+        {
+          "id": "u01l02-05",
+          "word": "transcend",
+          "tts_text": "transcend",
+          "phonetic_us": "/trænˈsend/",
+          "phonetic_uk": "/trænˈsend/",
+          "pos": "v.",
+          "meaning": "超出，超越",
+          "audio": {
+            "us": "audio/us/u01l02-05.mp3",
+            "uk": "audio/uk/u01l02-05.mp3"
+          }
+        },
+        {
+          "id": "u01l02-06",
+          "word": "precede",
+          "tts_text": "precede",
+          "phonetic_us": "/prɪˈsiːd/",
+          "phonetic_uk": "/prɪˈsiːd/",
+          "pos": "v.",
+          "meaning": "先于，在……前面",
+          "note": "注意与 proceed（继续；前进）拼写及词义区分",
+          "audio": {
+            "us": "audio/us/u01l02-06.mp3",
+            "uk": "audio/uk/u01l02-06.mp3"
+          }
+        },
+        {
+          "id": "u01l02-07",
+          "word": "precedent",
+          "tts_text": "precedent",
+          "phonetic_us": "/ˈpresɪdənt/",
+          "phonetic_uk": "/ˈpresɪdənt/",
+          "pos": "n.",
+          "meaning": "前例，先例；惯例",
+          "note": "注意与 president（总统）拼写与发音区分",
+          "audio": {
+            "us": "audio/us/u01l02-07.mp3",
+            "uk": "audio/uk/u01l02-07.mp3"
+          }
+        },
+        {
+          "id": "u01l02-08",
+          "word": "unprecedented",
+          "tts_text": "unprecedented",
+          "phonetic_us": "/ʌnˈpresɪdentɪd/",
+          "phonetic_uk": "/ʌnˈpresɪdentɪd/",
+          "pos": "adj.",
+          "meaning": "前所未有的，空前的",
+          "audio": {
+            "us": "audio/us/u01l02-08.mp3",
+            "uk": "audio/uk/u01l02-08.mp3"
+          }
+        },
+        {
+          "id": "u01l02-09",
+          "word": "predecessor",
+          "tts_text": "predecessor",
+          "phonetic_us": "/ˈpredəsesər/",
+          "phonetic_uk": "/ˈpriːdəsesə(r)/",
+          "pos": "n.",
+          "meaning": "前任，前辈；前身，原先的东西；被替代的事物",
+          "audio": {
+            "us": "audio/us/u01l02-09.mp3",
+            "uk": "audio/uk/u01l02-09.mp3"
+          }
+        },
+        {
+          "id": "u01l02-10",
+          "word": "concede",
+          "tts_text": "concede",
+          "phonetic_us": "/kənˈsiːd/",
+          "phonetic_uk": "/kənˈsiːd/",
+          "pos": "v.",
+          "meaning": "承认；让步",
+          "audio": {
+            "us": "audio/us/u01l02-10.mp3",
+            "uk": "audio/uk/u01l02-10.mp3"
+          }
+        },
+        {
+          "id": "u01l02-11",
+          "word": "succeed",
+          "tts_text": "succeed",
+          "phonetic_us": "/səkˈsiːd/",
+          "phonetic_uk": "/səkˈsiːd/",
+          "pos": "v.",
+          "meaning": "成功，有成就；达到目的，实现目标；继任",
+          "audio": {
+            "us": "audio/us/u01l02-11.mp3",
+            "uk": "audio/uk/u01l02-11.mp3"
+          }
+        },
+        {
+          "id": "u01l02-12",
+          "word": "successor",
+          "tts_text": "successor",
+          "phonetic_us": "/səkˈsesər/",
+          "phonetic_uk": "/səkˈsesə(r)/",
+          "pos": "n.",
+          "meaning": "继承者，接任者；接替的事物",
+          "audio": {
+            "us": "audio/us/u01l02-12.mp3",
+            "uk": "audio/uk/u01l02-12.mp3"
+          }
+        },
+        {
+          "id": "u01l02-13",
+          "word": "succession",
+          "tts_text": "succession",
+          "phonetic_us": "/səkˈseʃn/",
+          "phonetic_uk": "/səkˈseʃn/",
+          "pos": "n.",
+          "meaning": "连续的人（或事物）；一连串，一系列；继任，接替",
+          "audio": {
+            "us": "audio/us/u01l02-13.mp3",
+            "uk": "audio/uk/u01l02-13.mp3"
+          }
+        },
+        {
+          "id": "u01l02-14",
+          "word": "exceed",
+          "tts_text": "exceed",
+          "phonetic_us": "/ɪkˈsiːd/",
+          "phonetic_uk": "/ɪkˈsiːd/",
+          "pos": "v.",
+          "meaning": "超过（数目或数量）；超越（法律命令等的）限制",
+          "audio": {
+            "us": "audio/us/u01l02-14.mp3",
+            "uk": "audio/uk/u01l02-14.mp3"
+          }
+        },
+        {
+          "id": "u01l02-15",
+          "word": "exceedingly",
+          "tts_text": "exceedingly",
+          "phonetic_us": "/ɪkˈsiːdɪŋli/",
+          "phonetic_uk": "/ɪkˈsiːdɪŋli/",
+          "pos": "adv.",
+          "meaning": "极其，非常",
+          "audio": {
+            "us": "audio/us/u01l02-15.mp3",
+            "uk": "audio/uk/u01l02-15.mp3"
+          }
+        },
+        {
+          "id": "u01l02-16",
+          "word": "excess",
+          "tts_text": "excess",
+          "phonetic_us": "/ɪkˈses/ (n.); /ˈekses/ (adj.)",
+          "phonetic_uk": "/ɪkˈses/ (n.); /ˈekses/ (adj.)",
+          "pos": "n./adj.",
+          "meaning": "n. 超过；过度，过分；adj. 过多的",
+          "note": "多音词：作名词读 /ɪkˈses/，作形容词读 /ˈekses/；注意与 access（进入；通道）拼写区分",
+          "audio": {
+            "us": "audio/us/u01l02-16.mp3",
+            "uk": "audio/uk/u01l02-16.mp3"
+          }
+        },
+        {
+          "id": "u01l02-17",
+          "word": "excessive",
+          "tts_text": "excessive",
+          "phonetic_us": "/ɪkˈsesɪv/",
+          "phonetic_uk": "/ɪkˈsesɪv/",
+          "pos": "adj.",
+          "meaning": "过多的，过度的",
+          "audio": {
+            "us": "audio/us/u01l02-17.mp3",
+            "uk": "audio/uk/u01l02-17.mp3"
+          }
+        },
+        {
+          "id": "u01l02-18",
+          "word": "recede",
+          "tts_text": "recede",
+          "phonetic_us": "/rɪˈsiːd/",
+          "phonetic_uk": "/rɪˈsiːd/",
+          "pos": "v.",
+          "meaning": "逐渐远去；逐渐减弱；消退",
+          "audio": {
+            "us": "audio/us/u01l02-18.mp3",
+            "uk": "audio/uk/u01l02-18.mp3"
+          }
+        },
+        {
+          "id": "u01l02-19",
+          "word": "proceed",
+          "tts_text": "proceed",
+          "phonetic_us": "/prəˈsiːd/",
+          "phonetic_uk": "/prəˈsiːd/",
+          "pos": "v.",
+          "meaning": "继续做（或从事、进行）；前进",
+          "note": "注意与 precede（先于，在……前面）拼写及词义区分",
+          "audio": {
+            "us": "audio/us/u01l02-19.mp3",
+            "uk": "audio/uk/u01l02-19.mp3"
+          }
+        },
+        {
+          "id": "u01l02-20",
+          "word": "procession",
+          "tts_text": "procession",
+          "phonetic_us": "/prəˈseʃn/",
+          "phonetic_uk": "/prəˈseʃn/",
+          "pos": "n.",
+          "meaning": "队列；列队行进",
+          "audio": {
+            "us": "audio/us/u01l02-20.mp3",
+            "uk": "audio/uk/u01l02-20.mp3"
+          }
+        },
+        {
+          "id": "u01l02-21",
+          "word": "procedure",
+          "tts_text": "procedure",
+          "phonetic_us": "/prəˈsiːdʒər/",
+          "phonetic_uk": "/prəˈsiːdʒə(r)/",
+          "pos": "n.",
+          "meaning": "（正常）程序，步骤；手术",
+          "audio": {
+            "us": "audio/us/u01l02-21.mp3",
+            "uk": "audio/uk/u01l02-21.mp3"
+          }
+        },
+        {
+          "id": "u01l02-22",
+          "word": "ancestor",
+          "tts_text": "ancestor",
+          "phonetic_us": "/ˈænsestər/",
+          "phonetic_uk": "/ˈænsestə(r)/",
+          "pos": "n.",
+          "meaning": "祖先；原始种型；原型",
+          "audio": {
+            "us": "audio/us/u01l02-22.mp3",
+            "uk": "audio/uk/u01l02-22.mp3"
+          }
+        },
+        {
+          "id": "u01l02-23",
+          "word": "access",
+          "tts_text": "access",
+          "phonetic_us": "/ˈækses/",
+          "phonetic_uk": "/ˈækses/",
+          "pos": "n./v.",
+          "meaning": "n. 进入权；使用权；入口，通道；到达；v. 进入；到达；使用；获取",
+          "note": "注意与 excess（超过；过多的）拼写与发音区分",
+          "audio": {
+            "us": "audio/us/u01l02-23.mp3",
+            "uk": "audio/uk/u01l02-23.mp3"
+          }
+        },
+        {
+          "id": "u01l02-24",
+          "word": "accessible",
+          "tts_text": "accessible",
+          "phonetic_us": "/əkˈsesəbl/",
+          "phonetic_uk": "/əkˈsesəbl/",
+          "pos": "adj.",
+          "meaning": "易到达的；易进入的；易使用的；易接近的；平易近人的；易懂的",
+          "audio": {
+            "us": "audio/us/u01l02-24.mp3",
+            "uk": "audio/uk/u01l02-24.mp3"
+          }
+        },
+        {
+          "id": "u01l02-25",
+          "word": "accessory",
+          "tts_text": "accessory",
+          "phonetic_us": "/əkˈsesəri/",
+          "phonetic_uk": "/əkˈsesəri/",
+          "pos": "n.",
+          "meaning": "附件，附属品；配件；同谋",
+          "audio": {
+            "us": "audio/us/u01l02-25.mp3",
+            "uk": "audio/uk/u01l02-25.mp3"
+          }
+        },
+        {
+          "id": "u01l02-26",
+          "word": "ascend",
+          "tts_text": "ascend",
+          "phonetic_us": "/əˈsend/",
+          "phonetic_uk": "/əˈsend/",
+          "pos": "v.",
+          "meaning": "上升；登上；晋升",
+          "audio": {
+            "us": "audio/us/u01l02-26.mp3",
+            "uk": "audio/uk/u01l02-26.mp3"
+          }
+        },
+        {
+          "id": "u01l02-27",
+          "word": "soar",
+          "tts_text": "soar",
+          "phonetic_us": "/sɔːr/",
+          "phonetic_uk": "/sɔː(r)/",
+          "pos": "v.",
+          "meaning": "急升，猛增；高飞",
+          "note": "同音辨析：与 sore（疼痛的）同音，注意拼写区分",
+          "audio": {
+            "us": "audio/us/u01l02-27.mp3",
+            "uk": "audio/uk/u01l02-27.mp3"
+          }
+        },
+        {
+          "id": "u01l02-28",
+          "word": "surge",
+          "tts_text": "surge",
+          "phonetic_us": "/sɜːrdʒ/",
+          "phonetic_uk": "/sɜːdʒ/",
+          "pos": "n./v.",
+          "meaning": "急剧上升；激增",
+          "audio": {
+            "us": "audio/us/u01l02-28.mp3",
+            "uk": "audio/uk/u01l02-28.mp3"
+          }
+        },
+        {
+          "id": "u01l02-29",
+          "word": "stable",
+          "tts_text": "stable",
+          "phonetic_us": "/ˈsteɪbl/",
+          "phonetic_uk": "/ˈsteɪbl/",
+          "pos": "adj./n.",
+          "meaning": "adj. 稳定的，稳固的；n. 马厩",
+          "audio": {
+            "us": "audio/us/u01l02-29.mp3",
+            "uk": "audio/uk/u01l02-29.mp3"
+          }
+        },
+        {
+          "id": "u01l02-30",
+          "word": "descend",
+          "tts_text": "descend",
+          "phonetic_us": "/dɪˈsend/",
+          "phonetic_uk": "/dɪˈsend/",
+          "pos": "v.",
+          "meaning": "下降，下来；下斜；降临",
+          "audio": {
+            "us": "audio/us/u01l02-30.mp3",
+            "uk": "audio/uk/u01l02-30.mp3"
+          }
+        },
+        {
+          "id": "u01l02-31",
+          "word": "descent",
+          "tts_text": "descent",
+          "phonetic_us": "/dɪˈsent/",
+          "phonetic_uk": "/dɪˈsent/",
+          "pos": "n.",
+          "meaning": "下降，降落；降临；斜坡；出身",
+          "note": "同音辨析：与 dissent（异议；不同意）同音；注意与 decent（体面的）区分",
+          "audio": {
+            "us": "audio/us/u01l02-31.mp3",
+            "uk": "audio/uk/u01l02-31.mp3"
+          }
+        },
+        {
+          "id": "u01l02-32",
+          "word": "descendant",
+          "tts_text": "descendant",
+          "phonetic_us": "/dɪˈsendənt/",
+          "phonetic_uk": "/dɪˈsendənt/",
+          "pos": "n.",
+          "meaning": "后代",
+          "audio": {
+            "us": "audio/us/u01l02-32.mp3",
+            "uk": "audio/uk/u01l02-32.mp3"
+          }
+        },
+        {
+          "id": "u01l02-33",
+          "word": "offspring",
+          "tts_text": "offspring",
+          "phonetic_us": "/ˈɔːfsprɪŋ/",
+          "phonetic_uk": "/ˈɒfsprɪŋ/",
+          "pos": "n.",
+          "meaning": "子女；后代；幼崽",
+          "note": "单复数同形（复数仍为 offspring）",
+          "audio": {
+            "us": "audio/us/u01l02-33.mp3",
+            "uk": "audio/uk/u01l02-33.mp3"
+          }
+        },
+        {
+          "id": "u01l02-34",
+          "word": "inherit",
+          "tts_text": "inherit",
+          "phonetic_us": "/ɪnˈherɪt/",
+          "phonetic_uk": "/ɪnˈherɪt/",
+          "pos": "v.",
+          "meaning": "继承（遗产）；经遗传获得；接替，继任",
+          "audio": {
+            "us": "audio/us/u01l02-34.mp3",
+            "uk": "audio/uk/u01l02-34.mp3"
+          }
+        },
+        {
+          "id": "u01l02-35",
+          "word": "inherent",
+          "tts_text": "inherent",
+          "phonetic_us": "/ɪnˈherənt; ɪnˈhɪrənt/",
+          "phonetic_uk": "/ɪnˈherənt; ɪnˈhɪərənt/",
+          "pos": "adj.",
+          "meaning": "内在的，固有的",
+          "note": "注意与 inherit（继承）拼写区分",
+          "audio": {
+            "us": "audio/us/u01l02-35.mp3",
+            "uk": "audio/uk/u01l02-35.mp3"
+          }
+        },
+        {
+          "id": "u01l02-36",
+          "word": "coherent",
+          "tts_text": "coherent",
+          "phonetic_us": "/koʊˈhɪrənt/",
+          "phonetic_uk": "/kəʊˈhɪərənt/",
+          "pos": "adj.",
+          "meaning": "连贯的，一致的；有条理的；清楚易懂的",
+          "audio": {
+            "us": "audio/us/u01l02-36.mp3",
+            "uk": "audio/uk/u01l02-36.mp3"
+          }
+        },
+        {
+          "id": "u01l02-37",
+          "word": "cohesion",
+          "tts_text": "cohesion",
+          "phonetic_us": "/koʊˈhiːʒn/",
+          "phonetic_uk": "/kəʊˈhiːʒn/",
+          "pos": "n.",
+          "meaning": "黏合，结合；凝聚性",
+          "audio": {
+            "us": "audio/us/u01l02-37.mp3",
+            "uk": "audio/uk/u01l02-37.mp3"
+          }
+        },
+        {
+          "id": "u01l02-38",
+          "word": "heir",
+          "tts_text": "heir",
+          "phonetic_us": "/er/",
+          "phonetic_uk": "/eə(r)/",
+          "pos": "n.",
+          "meaning": "继承人；后嗣",
+          "note": "同音辨析：h 不发音，与 air（空气）同音",
+          "audio": {
+            "us": "audio/us/u01l02-38.mp3",
+            "uk": "audio/uk/u01l02-38.mp3"
+          }
+        },
+        {
+          "id": "u01l02-39",
+          "word": "heritage",
+          "tts_text": "heritage",
+          "phonetic_us": "/ˈherɪtɪdʒ/",
+          "phonetic_uk": "/ˈherɪtɪdʒ/",
+          "pos": "n.",
+          "meaning": "遗产",
+          "audio": {
+            "us": "audio/us/u01l02-39.mp3",
+            "uk": "audio/uk/u01l02-39.mp3"
+          }
+        },
+        {
+          "id": "u01l02-40",
+          "word": "legacy",
+          "tts_text": "legacy",
+          "phonetic_us": "/ˈleɡəsi/",
+          "phonetic_uk": "/ˈleɡəsi/",
+          "pos": "n.",
+          "meaning": "遗产；遗留问题；后遗症",
+          "audio": {
+            "us": "audio/us/u01l02-40.mp3",
+            "uk": "audio/uk/u01l02-40.mp3"
+          }
+        },
+        {
+          "id": "u01l02-41",
+          "word": "gene",
+          "tts_text": "gene",
+          "phonetic_us": "/dʒiːn/",
+          "phonetic_uk": "/dʒiːn/",
+          "pos": "n.",
+          "meaning": "基因",
+          "audio": {
+            "us": "audio/us/u01l02-41.mp3",
+            "uk": "audio/uk/u01l02-41.mp3"
+          }
+        },
+        {
+          "id": "u01l02-42",
+          "word": "genre",
+          "tts_text": "genre",
+          "phonetic_us": "/ˈʒɑːnrə/",
+          "phonetic_uk": "/ˈʒɒnrə/",
+          "pos": "n.",
+          "meaning": "体裁；类型",
+          "audio": {
+            "us": "audio/us/u01l02-42.mp3",
+            "uk": "audio/uk/u01l02-42.mp3"
+          }
+        },
+        {
+          "id": "u01l02-43",
+          "word": "generate",
+          "tts_text": "generate",
+          "phonetic_us": "/ˈdʒenəreɪt/",
+          "phonetic_uk": "/ˈdʒenəreɪt/",
+          "pos": "v.",
+          "meaning": "产生；引起",
+          "audio": {
+            "us": "audio/us/u01l02-43.mp3",
+            "uk": "audio/uk/u01l02-43.mp3"
+          }
+        },
+        {
+          "id": "u01l02-44",
+          "word": "homogeneous",
+          "tts_text": "homogeneous",
+          "phonetic_us": "/ˌhoʊməˈdʒiːniəs/",
+          "phonetic_uk": "/ˌhɒməˈdʒiːniəs/",
+          "pos": "adj.",
+          "meaning": "同种类的",
+          "audio": {
+            "us": "audio/us/u01l02-44.mp3",
+            "uk": "audio/uk/u01l02-44.mp3"
+          }
+        },
+        {
+          "id": "u01l02-45",
+          "word": "degenerate",
+          "tts_text": "degenerate",
+          "phonetic_us": "/dɪˈdʒenəreɪt/",
+          "phonetic_uk": "/dɪˈdʒenəreɪt/",
+          "pos": "v.",
+          "meaning": "使退化；恶化",
+          "audio": {
+            "us": "audio/us/u01l02-45.mp3",
+            "uk": "audio/uk/u01l02-45.mp3"
+          }
+        },
+        {
+          "id": "u01l02-46",
+          "word": "deteriorate",
+          "tts_text": "deteriorate",
+          "phonetic_us": "/dɪˈtɪriəreɪt/",
+          "phonetic_uk": "/dɪˈtɪəriəreɪt/",
+          "pos": "v.",
+          "meaning": "恶化，退化",
+          "audio": {
+            "us": "audio/us/u01l02-46.mp3",
+            "uk": "audio/uk/u01l02-46.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "u01-l02-ext",
+      "unit": "Unit 1",
+      "lesson": "Lesson 2",
+      "category": "拓展词（扩）",
+      "title": "Unit 1 · Lesson 2 · 拓展词（扩）",
+      "words": [
+        {
+          "id": "u01l02-ext01",
+          "word": "surfing",
+          "tts_text": "surfing",
+          "phonetic_us": "/ˈsɜːrfɪŋ/",
+          "phonetic_uk": "/ˈsɜːfɪŋ/",
+          "pos": "n.",
+          "meaning": "冲浪运动；（互联网上）冲浪",
+          "note": "源自 surf",
+          "audio": {
+            "us": "audio/us/u01l02-ext01.mp3",
+            "uk": "audio/uk/u01l02-ext01.mp3"
+          }
+        },
+        {
+          "id": "u01l02-ext02",
+          "word": "preceding",
+          "tts_text": "preceding",
+          "phonetic_us": "/prɪˈsiːdɪŋ/",
+          "phonetic_uk": "/prɪˈsiːdɪŋ/",
+          "pos": "adj.",
+          "meaning": "在先的，前面的",
+          "note": "源自 precede",
+          "audio": {
+            "us": "audio/us/u01l02-ext02.mp3",
+            "uk": "audio/uk/u01l02-ext02.mp3"
+          }
+        },
+        {
+          "id": "u01l02-ext03",
+          "word": "concession",
+          "tts_text": "concession",
+          "phonetic_us": "/kənˈseʃn/",
+          "phonetic_uk": "/kənˈseʃn/",
+          "pos": "n.",
+          "meaning": "承认，许可；让步，妥协",
+          "note": "源自 concede",
+          "audio": {
+            "us": "audio/us/u01l02-ext03.mp3",
+            "uk": "audio/uk/u01l02-ext03.mp3"
+          }
+        },
+        {
+          "id": "u01l02-ext04",
+          "word": "successive",
+          "tts_text": "successive",
+          "phonetic_us": "/səkˈsesɪv/",
+          "phonetic_uk": "/səkˈsesɪv/",
+          "pos": "adj.",
+          "meaning": "接连的，连续的",
+          "note": "源自 succession",
+          "audio": {
+            "us": "audio/us/u01l02-ext04.mp3",
+            "uk": "audio/uk/u01l02-ext04.mp3"
+          }
+        },
+        {
+          "id": "u01l02-ext05",
+          "word": "recession",
+          "tts_text": "recession",
+          "phonetic_us": "/rɪˈseʃn/",
+          "phonetic_uk": "/rɪˈseʃn/",
+          "pos": "n.",
+          "meaning": "经济衰退；退后",
+          "note": "源自 recede",
+          "audio": {
+            "us": "audio/us/u01l02-ext05.mp3",
+            "uk": "audio/uk/u01l02-ext05.mp3"
+          }
+        },
+        {
+          "id": "u01l02-ext06",
+          "word": "proceeding",
+          "tts_text": "proceeding",
+          "phonetic_us": "/prəˈsiːdɪŋ/",
+          "phonetic_uk": "/prəˈsiːdɪŋ/",
+          "pos": "n.",
+          "meaning": "事件；诉讼",
+          "note": "源自 proceed",
+          "audio": {
+            "us": "audio/us/u01l02-ext06.mp3",
+            "uk": "audio/uk/u01l02-ext06.mp3"
+          }
+        },
+        {
+          "id": "u01l02-ext07",
+          "word": "ancestry",
+          "tts_text": "ancestry",
+          "phonetic_us": "/ˈænsestri/",
+          "phonetic_uk": "/ˈænsestri/",
+          "pos": "n.",
+          "meaning": "祖宗，祖先",
+          "note": "源自 ancestor",
+          "audio": {
+            "us": "audio/us/u01l02-ext07.mp3",
+            "uk": "audio/uk/u01l02-ext07.mp3"
+          }
+        },
+        {
+          "id": "u01l02-ext08",
+          "word": "ascendancy",
+          "tts_text": "ascendancy",
+          "phonetic_us": "/əˈsendənsi/",
+          "phonetic_uk": "/əˈsendənsi/",
+          "pos": "n.",
+          "meaning": "优势；支配地位",
+          "note": "源自 ascend",
+          "audio": {
+            "us": "audio/us/u01l02-ext08.mp3",
+            "uk": "audio/uk/u01l02-ext08.mp3"
+          }
+        },
+        {
+          "id": "u01l02-ext09",
+          "word": "stabilise/-ize",
+          "tts_text": "stabilize",
+          "phonetic_us": "/ˈsteɪbəlaɪz/",
+          "phonetic_uk": "/ˈsteɪbəlaɪz/",
+          "pos": "v.",
+          "meaning": "（使）稳定，稳固",
+          "note": "源自 stable",
+          "audio": {
+            "us": "audio/us/u01l02-ext09.mp3",
+            "uk": "audio/uk/u01l02-ext09.mp3"
+          }
+        },
+        {
+          "id": "u01l02-ext10",
+          "word": "stability",
+          "tts_text": "stability",
+          "phonetic_us": "/stəˈbɪləti/",
+          "phonetic_uk": "/stəˈbɪləti/",
+          "pos": "n.",
+          "meaning": "稳定（性）；稳固（性）",
+          "note": "源自 stable",
+          "audio": {
+            "us": "audio/us/u01l02-ext10.mp3",
+            "uk": "audio/uk/u01l02-ext10.mp3"
+          }
+        },
+        {
+          "id": "u01l02-ext11",
+          "word": "inheritance",
+          "tts_text": "inheritance",
+          "phonetic_us": "/ɪnˈherɪtəns/",
+          "phonetic_uk": "/ɪnˈherɪtəns/",
+          "pos": "n.",
+          "meaning": "继承物；遗产；继承",
+          "note": "源自 inherit",
+          "audio": {
+            "us": "audio/us/u01l02-ext11.mp3",
+            "uk": "audio/uk/u01l02-ext11.mp3"
+          }
+        },
+        {
+          "id": "u01l02-ext12",
+          "word": "coherence",
+          "tts_text": "coherence",
+          "phonetic_us": "/koʊˈhɪrəns/",
+          "phonetic_uk": "/kəʊˈhɪərəns/",
+          "pos": "n.",
+          "meaning": "连贯性；条理性",
+          "note": "源自 coherent",
+          "audio": {
+            "us": "audio/us/u01l02-ext12.mp3",
+            "uk": "audio/uk/u01l02-ext12.mp3"
+          }
+        },
+        {
+          "id": "u01l02-ext13",
+          "word": "cohesive",
+          "tts_text": "cohesive",
+          "phonetic_us": "/koʊˈhiːsɪv/",
+          "phonetic_uk": "/kəʊˈhiːsɪv/",
+          "pos": "adj.",
+          "meaning": "使结合的；使凝结的；有凝聚力的",
+          "note": "源自 cohesion",
+          "audio": {
+            "us": "audio/us/u01l02-ext13.mp3",
+            "uk": "audio/uk/u01l02-ext13.mp3"
+          }
+        },
+        {
+          "id": "u01l02-ext14",
+          "word": "heiress",
+          "tts_text": "heiress",
+          "phonetic_us": "/ˈerəs/",
+          "phonetic_uk": "/eəˈres; ˈeərəs/",
+          "pos": "n.",
+          "meaning": "女继承人；嗣女",
+          "note": "源自 heir",
+          "audio": {
+            "us": "audio/us/u01l02-ext14.mp3",
+            "uk": "audio/uk/u01l02-ext14.mp3"
+          }
+        },
+        {
+          "id": "u01l02-ext15",
+          "word": "genetic",
+          "tts_text": "genetic",
+          "phonetic_us": "/dʒəˈnetɪk/",
+          "phonetic_uk": "/dʒəˈnetɪk/",
+          "pos": "adj.",
+          "meaning": "基因的；遗传学的",
+          "note": "源自 gene",
+          "audio": {
+            "us": "audio/us/u01l02-ext15.mp3",
+            "uk": "audio/uk/u01l02-ext15.mp3"
+          }
+        },
+        {
+          "id": "u01l02-ext16",
+          "word": "genetically",
+          "tts_text": "genetically",
+          "phonetic_us": "/dʒəˈnetɪkli/",
+          "phonetic_uk": "/dʒəˈnetɪkli/",
+          "pos": "adv.",
+          "meaning": "从遗传学角度；从基因方面",
+          "note": "源自 gene",
+          "audio": {
+            "us": "audio/us/u01l02-ext16.mp3",
+            "uk": "audio/uk/u01l02-ext16.mp3"
+          }
+        },
+        {
+          "id": "u01l02-ext17",
+          "word": "generator",
+          "tts_text": "generator",
+          "phonetic_us": "/ˈdʒenəreɪtər/",
+          "phonetic_uk": "/ˈdʒenəreɪtə(r)/",
+          "pos": "n.",
+          "meaning": "发电机；发生器",
+          "note": "源自 generate",
+          "audio": {
+            "us": "audio/us/u01l02-ext17.mp3",
+            "uk": "audio/uk/u01l02-ext17.mp3"
+          }
+        },
+        {
+          "id": "u01l02-ext18",
+          "word": "degeneration",
+          "tts_text": "degeneration",
+          "phonetic_us": "/dɪˌdʒenəˈreɪʃn/",
+          "phonetic_uk": "/dɪˌdʒenəˈreɪʃn/",
+          "pos": "n.",
+          "meaning": "蜕化；衰退；堕落",
+          "note": "源自 degenerate",
+          "audio": {
+            "us": "audio/us/u01l02-ext18.mp3",
+            "uk": "audio/uk/u01l02-ext18.mp3"
+          }
+        },
+        {
+          "id": "u01l02-ext19",
+          "word": "deterioration",
+          "tts_text": "deterioration",
+          "phonetic_us": "/dɪˌtɪriəˈreɪʃn/",
+          "phonetic_uk": "/dɪˌtɪəriəˈreɪʃn/",
+          "pos": "n.",
+          "meaning": "恶化",
+          "note": "源自 deteriorate",
+          "audio": {
+            "us": "audio/us/u01l02-ext19.mp3",
+            "uk": "audio/uk/u01l02-ext19.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "u01-l03",
+      "unit": "Unit 1",
+      "lesson": "Lesson 3",
+      "category": "核心主词",
+      "title": "Unit 1 · Lesson 3 · 核心主词",
+      "words": [
+        {
+          "id": "u01l03-01",
+          "word": "terror",
+          "tts_text": "terror",
+          "phonetic_us": "/ˈterər/",
+          "phonetic_uk": "/ˈterə(r)/",
+          "pos": "n.",
+          "meaning": "惊恐，恐惧；恐怖活动",
+          "audio": {
+            "us": "audio/us/u01l03-01.mp3",
+            "uk": "audio/uk/u01l03-01.mp3"
+          }
+        },
+        {
+          "id": "u01l03-02",
+          "word": "terrify",
+          "tts_text": "terrify",
+          "phonetic_us": "/ˈterɪfaɪ/",
+          "phonetic_uk": "/ˈterɪfaɪ/",
+          "pos": "v.",
+          "meaning": "使恐惧，使害怕",
+          "audio": {
+            "us": "audio/us/u01l03-02.mp3",
+            "uk": "audio/uk/u01l03-02.mp3"
+          }
+        },
+        {
+          "id": "u01l03-03",
+          "word": "frighten",
+          "tts_text": "frighten",
+          "phonetic_us": "/ˈfraɪtn/",
+          "phonetic_uk": "/ˈfraɪtn/",
+          "pos": "v.",
+          "meaning": "使惊吓，使惊恐",
+          "audio": {
+            "us": "audio/us/u01l03-03.mp3",
+            "uk": "audio/uk/u01l03-03.mp3"
+          }
+        },
+        {
+          "id": "u01l03-04",
+          "word": "embody",
+          "tts_text": "embody",
+          "phonetic_us": "/ɪmˈbɑːdi/",
+          "phonetic_uk": "/ɪmˈbɒdi/",
+          "pos": "v.",
+          "meaning": "具体表现，体现；代表；包含；收录",
+          "audio": {
+            "us": "audio/us/u01l03-04.mp3",
+            "uk": "audio/uk/u01l03-04.mp3"
+          }
+        },
+        {
+          "id": "u01l03-05",
+          "word": "embed",
+          "tts_text": "embed",
+          "phonetic_us": "/ɪmˈbed/",
+          "phonetic_uk": "/ɪmˈbed/",
+          "pos": "v.",
+          "meaning": "把……牢牢地嵌入（或插入、埋入）",
+          "audio": {
+            "us": "audio/us/u01l03-05.mp3",
+            "uk": "audio/uk/u01l03-05.mp3"
+          }
+        },
+        {
+          "id": "u01l03-06",
+          "word": "scare",
+          "tts_text": "scare",
+          "phonetic_us": "/sker/",
+          "phonetic_uk": "/skeə(r)/",
+          "pos": "n./v.",
+          "meaning": "n. 恐慌，惊吓，惊恐；v. 害怕；使惊恐",
+          "audio": {
+            "us": "audio/us/u01l03-06.mp3",
+            "uk": "audio/uk/u01l03-06.mp3"
+          }
+        },
+        {
+          "id": "u01l03-07",
+          "word": "panic",
+          "tts_text": "panic",
+          "phonetic_us": "/ˈpænɪk/",
+          "phonetic_uk": "/ˈpænɪk/",
+          "pos": "n./v.",
+          "meaning": "n. 惊慌，恐慌；v. （使）恐慌",
+          "note": "过去式/过去分词为 panicked，现在分词为 panicking",
+          "audio": {
+            "us": "audio/us/u01l03-07.mp3",
+            "uk": "audio/uk/u01l03-07.mp3"
+          }
+        },
+        {
+          "id": "u01l03-08",
+          "word": "deter",
+          "tts_text": "deter",
+          "phonetic_us": "/dɪˈtɜːr/",
+          "phonetic_uk": "/dɪˈtɜː(r)/",
+          "pos": "v.",
+          "meaning": "制止，阻止；威慑，使不敢",
+          "audio": {
+            "us": "audio/us/u01l03-08.mp3",
+            "uk": "audio/uk/u01l03-08.mp3"
+          }
+        },
+        {
+          "id": "u01l03-09",
+          "word": "alert",
+          "tts_text": "alert",
+          "phonetic_us": "/əˈlɜːrt/",
+          "phonetic_uk": "/əˈlɜːt/",
+          "pos": "n./adj./v.",
+          "meaning": "n. 警报；警戒，警惕；adj. 警觉的，警惕的；v. 向……报警；使警觉",
+          "audio": {
+            "us": "audio/us/u01l03-09.mp3",
+            "uk": "audio/uk/u01l03-09.mp3"
+          }
+        },
+        {
+          "id": "u01l03-10",
+          "word": "caution",
+          "tts_text": "caution",
+          "phonetic_us": "/ˈkɔːʃn/",
+          "phonetic_uk": "/ˈkɔːʃn/",
+          "pos": "n./v.",
+          "meaning": "n. 小心，谨慎；警告；v. 警告",
+          "audio": {
+            "us": "audio/us/u01l03-10.mp3",
+            "uk": "audio/uk/u01l03-10.mp3"
+          }
+        },
+        {
+          "id": "u01l03-11",
+          "word": "precaution",
+          "tts_text": "precaution",
+          "phonetic_us": "/prɪˈkɔːʃn/",
+          "phonetic_uk": "/prɪˈkɔːʃn/",
+          "pos": "n.",
+          "meaning": "预防措施，防备",
+          "audio": {
+            "us": "audio/us/u01l03-11.mp3",
+            "uk": "audio/uk/u01l03-11.mp3"
+          }
+        },
+        {
+          "id": "u01l03-12",
+          "word": "rise",
+          "tts_text": "rise",
+          "phonetic_us": "/raɪz/",
+          "phonetic_uk": "/raɪz/",
+          "pos": "n./v.",
+          "meaning": "n. 上涨，增高；v. 上升，增长；起身；起义",
+          "note": "不规则动词：rose, risen",
+          "audio": {
+            "us": "audio/us/u01l03-12.mp3",
+            "uk": "audio/uk/u01l03-12.mp3"
+          }
+        },
+        {
+          "id": "u01l03-13",
+          "word": "arise",
+          "tts_text": "arise",
+          "phonetic_us": "/əˈraɪz/",
+          "phonetic_uk": "/əˈraɪz/",
+          "pos": "v.",
+          "meaning": "出现；产生；起身",
+          "note": "不规则动词：arose, arisen",
+          "audio": {
+            "us": "audio/us/u01l03-13.mp3",
+            "uk": "audio/uk/u01l03-13.mp3"
+          }
+        },
+        {
+          "id": "u01l03-14",
+          "word": "arouse",
+          "tts_text": "arouse",
+          "phonetic_us": "/əˈraʊz/",
+          "phonetic_uk": "/əˈraʊz/",
+          "pos": "v.",
+          "meaning": "唤醒；引起，激起",
+          "audio": {
+            "us": "audio/us/u01l03-14.mp3",
+            "uk": "audio/uk/u01l03-14.mp3"
+          }
+        },
+        {
+          "id": "u01l03-15",
+          "word": "raise",
+          "tts_text": "raise",
+          "phonetic_us": "/reɪz/",
+          "phonetic_uk": "/reɪz/",
+          "pos": "v.",
+          "meaning": "提高，增加；举起；筹集；引起，导致；养育",
+          "audio": {
+            "us": "audio/us/u01l03-15.mp3",
+            "uk": "audio/uk/u01l03-15.mp3"
+          }
+        },
+        {
+          "id": "u01l03-16",
+          "word": "uprising",
+          "tts_text": "uprising",
+          "phonetic_us": "/ˈʌpraɪzɪŋ/",
+          "phonetic_uk": "/ˈʌpraɪzɪŋ/",
+          "pos": "n.",
+          "meaning": "起义，暴动",
+          "audio": {
+            "us": "audio/us/u01l03-16.mp3",
+            "uk": "audio/uk/u01l03-16.mp3"
+          }
+        },
+        {
+          "id": "u01l03-17",
+          "word": "praise",
+          "tts_text": "praise",
+          "phonetic_us": "/preɪz/",
+          "phonetic_uk": "/preɪz/",
+          "pos": "n./v.",
+          "meaning": "称赞，赞美，表扬",
+          "audio": {
+            "us": "audio/us/u01l03-17.mp3",
+            "uk": "audio/uk/u01l03-17.mp3"
+          }
+        },
+        {
+          "id": "u01l03-18",
+          "word": "compliment",
+          "tts_text": "compliment",
+          "phonetic_us": "/ˈkɑːmplɪmənt/ (n.); /ˈkɑːmplɪment/ (v.)",
+          "phonetic_uk": "/ˈkɒmplɪmənt/ (n.); /ˈkɒmplɪment/ (v.)",
+          "pos": "n./v.",
+          "meaning": "n. 赞扬，称赞；v. 赞扬，称赞",
+          "note": "多音词：作名词读 /ˈkɒmplɪmənt/，作动词读 /ˈkɒmplɪment/；注意与 complement（补充）同音异形区分",
+          "audio": {
+            "us": "audio/us/u01l03-18.mp3",
+            "uk": "audio/uk/u01l03-18.mp3"
+          }
+        },
+        {
+          "id": "u01l03-19",
+          "word": "appraise",
+          "tts_text": "appraise",
+          "phonetic_us": "/əˈpreɪz/",
+          "phonetic_uk": "/əˈpreɪz/",
+          "pos": "v.",
+          "meaning": "估量；评估；估价；作出评价",
+          "audio": {
+            "us": "audio/us/u01l03-19.mp3",
+            "uk": "audio/uk/u01l03-19.mp3"
+          }
+        },
+        {
+          "id": "u01l03-20",
+          "word": "prize",
+          "tts_text": "prize",
+          "phonetic_us": "/praɪz/",
+          "phonetic_uk": "/praɪz/",
+          "pos": "n./v.",
+          "meaning": "n. 奖品，奖赏；v. 珍视，高度重视",
+          "audio": {
+            "us": "audio/us/u01l03-20.mp3",
+            "uk": "audio/uk/u01l03-20.mp3"
+          }
+        },
+        {
+          "id": "u01l03-21",
+          "word": "comprise",
+          "tts_text": "comprise",
+          "phonetic_us": "/kəmˈpraɪz/",
+          "phonetic_uk": "/kəmˈpraɪz/",
+          "pos": "v.",
+          "meaning": "包括，包含；由……组成",
+          "audio": {
+            "us": "audio/us/u01l03-21.mp3",
+            "uk": "audio/uk/u01l03-21.mp3"
+          }
+        },
+        {
+          "id": "u01l03-22",
+          "word": "award",
+          "tts_text": "award",
+          "phonetic_us": "/əˈwɔːrd/",
+          "phonetic_uk": "/əˈwɔːd/",
+          "pos": "n./v.",
+          "meaning": "n. 奖品；奖金；v. 授予；给予奖励",
+          "audio": {
+            "us": "audio/us/u01l03-22.mp3",
+            "uk": "audio/uk/u01l03-22.mp3"
+          }
+        },
+        {
+          "id": "u01l03-23",
+          "word": "reward",
+          "tts_text": "reward",
+          "phonetic_us": "/rɪˈwɔːrd/",
+          "phonetic_uk": "/rɪˈwɔːd/",
+          "pos": "n./v.",
+          "meaning": "n. 奖励；回报；报酬；v. 奖赏；给以报酬",
+          "audio": {
+            "us": "audio/us/u01l03-23.mp3",
+            "uk": "audio/uk/u01l03-23.mp3"
+          }
+        },
+        {
+          "id": "u01l03-24",
+          "word": "ward",
+          "tts_text": "ward",
+          "phonetic_us": "/wɔːrd/",
+          "phonetic_uk": "/wɔːd/",
+          "pos": "n./v.",
+          "meaning": "n. 病房；v. 防止，避免",
+          "audio": {
+            "us": "audio/us/u01l03-24.mp3",
+            "uk": "audio/uk/u01l03-24.mp3"
+          }
+        },
+        {
+          "id": "u01l03-25",
+          "word": "trophy",
+          "tts_text": "trophy",
+          "phonetic_us": "/ˈtroʊfi/",
+          "phonetic_uk": "/ˈtrəʊfi/",
+          "pos": "n.",
+          "meaning": "奖品；奖杯；战利品",
+          "audio": {
+            "us": "audio/us/u01l03-25.mp3",
+            "uk": "audio/uk/u01l03-25.mp3"
+          }
+        },
+        {
+          "id": "u01l03-26",
+          "word": "catastrophe",
+          "tts_text": "catastrophe",
+          "phonetic_us": "/kəˈtæstrəfi/",
+          "phonetic_uk": "/kəˈtæstrəfi/",
+          "pos": "n.",
+          "meaning": "灾难，灾祸；困难",
+          "audio": {
+            "us": "audio/us/u01l03-26.mp3",
+            "uk": "audio/uk/u01l03-26.mp3"
+          }
+        },
+        {
+          "id": "u01l03-27",
+          "word": "applaud",
+          "tts_text": "applaud",
+          "phonetic_us": "/əˈplɔːd/",
+          "phonetic_uk": "/əˈplɔːd/",
+          "pos": "v.",
+          "meaning": "称赞；鼓掌，拍手喝彩",
+          "audio": {
+            "us": "audio/us/u01l03-27.mp3",
+            "uk": "audio/uk/u01l03-27.mp3"
+          }
+        },
+        {
+          "id": "u01l03-28",
+          "word": "celebrate",
+          "tts_text": "celebrate",
+          "phonetic_us": "/ˈselɪbreɪt/",
+          "phonetic_uk": "/ˈselɪbreɪt/",
+          "pos": "v.",
+          "meaning": "庆祝，庆贺；赞美，颂扬",
+          "audio": {
+            "us": "audio/us/u01l03-28.mp3",
+            "uk": "audio/uk/u01l03-28.mp3"
+          }
+        },
+        {
+          "id": "u01l03-29",
+          "word": "celebrity",
+          "tts_text": "celebrity",
+          "phonetic_us": "/səˈlebrəti/",
+          "phonetic_uk": "/səˈlebrəti/",
+          "pos": "n.",
+          "meaning": "名人，名流；名望，名誉；著名",
+          "audio": {
+            "us": "audio/us/u01l03-29.mp3",
+            "uk": "audio/uk/u01l03-29.mp3"
+          }
+        },
+        {
+          "id": "u01l03-30",
+          "word": "ceremony",
+          "tts_text": "ceremony",
+          "phonetic_us": "/ˈserəmoʊni/",
+          "phonetic_uk": "/ˈserəməni/",
+          "pos": "n.",
+          "meaning": "仪式，典礼",
+          "audio": {
+            "us": "audio/us/u01l03-30.mp3",
+            "uk": "audio/uk/u01l03-30.mp3"
+          }
+        },
+        {
+          "id": "u01l03-31",
+          "word": "ritual",
+          "tts_text": "ritual",
+          "phonetic_us": "/ˈrɪtʃuəl/",
+          "phonetic_uk": "/ˈrɪtʃuəl/",
+          "pos": "n.",
+          "meaning": "仪式，仪规，礼节；习惯",
+          "audio": {
+            "us": "audio/us/u01l03-31.mp3",
+            "uk": "audio/uk/u01l03-31.mp3"
+          }
+        },
+        {
+          "id": "u01l03-32",
+          "word": "uphold",
+          "tts_text": "uphold",
+          "phonetic_us": "/ʌpˈhoʊld/",
+          "phonetic_uk": "/ʌpˈhəʊld/",
+          "pos": "v.",
+          "meaning": "支持，维护；维持（原判）",
+          "note": "不规则动词：upheld, upheld",
+          "audio": {
+            "us": "audio/us/u01l03-32.mp3",
+            "uk": "audio/uk/u01l03-32.mp3"
+          }
+        },
+        {
+          "id": "u01l03-33",
+          "word": "hoist",
+          "tts_text": "hoist",
+          "phonetic_us": "/hɔɪst/",
+          "phonetic_uk": "/hɔɪst/",
+          "pos": "n./v.",
+          "meaning": "n. 起重机；吊车；v. 吊起，升起，提起",
+          "audio": {
+            "us": "audio/us/u01l03-33.mp3",
+            "uk": "audio/uk/u01l03-33.mp3"
+          }
+        },
+        {
+          "id": "u01l03-34",
+          "word": "elevate",
+          "tts_text": "elevate",
+          "phonetic_us": "/ˈelɪveɪt/",
+          "phonetic_uk": "/ˈelɪveɪt/",
+          "pos": "v.",
+          "meaning": "举起，抬起；提拔，晋升；提升",
+          "audio": {
+            "us": "audio/us/u01l03-34.mp3",
+            "uk": "audio/uk/u01l03-34.mp3"
+          }
+        },
+        {
+          "id": "u01l03-35",
+          "word": "eligible",
+          "tts_text": "eligible",
+          "phonetic_us": "/ˈelɪdʒəbl/",
+          "phonetic_uk": "/ˈelɪdʒəbl/",
+          "pos": "adj.",
+          "meaning": "有资格的；合格的；合适的",
+          "note": "注意与 illegible（字迹难辨的）拼写及词义区分",
+          "audio": {
+            "us": "audio/us/u01l03-35.mp3",
+            "uk": "audio/uk/u01l03-35.mp3"
+          }
+        },
+        {
+          "id": "u01l03-36",
+          "word": "element",
+          "tts_text": "element",
+          "phonetic_us": "/ˈelɪmənt/",
+          "phonetic_uk": "/ˈelɪmənt/",
+          "pos": "n.",
+          "meaning": "元素；因素，要素",
+          "audio": {
+            "us": "audio/us/u01l03-36.mp3",
+            "uk": "audio/uk/u01l03-36.mp3"
+          }
+        },
+        {
+          "id": "u01l03-37",
+          "word": "factor",
+          "tts_text": "factor",
+          "phonetic_us": "/ˈfæktər/",
+          "phonetic_uk": "/ˈfæktə(r)/",
+          "pos": "n./v.",
+          "meaning": "n. 因素，要素；v. 把……化为因素",
+          "audio": {
+            "us": "audio/us/u01l03-37.mp3",
+            "uk": "audio/uk/u01l03-37.mp3"
+          }
+        },
+        {
+          "id": "u01l03-38",
+          "word": "ingredient",
+          "tts_text": "ingredient",
+          "phonetic_us": "/ɪnˈɡriːdiənt/",
+          "phonetic_uk": "/ɪnˈɡriːdiənt/",
+          "pos": "n.",
+          "meaning": "成分，原料；因素，要素",
+          "audio": {
+            "us": "audio/us/u01l03-38.mp3",
+            "uk": "audio/uk/u01l03-38.mp3"
+          }
+        },
+        {
+          "id": "u01l03-39",
+          "word": "ally",
+          "tts_text": "ally",
+          "phonetic_us": "/ˈælaɪ/ (n.); /əˈlaɪ; ˈælaɪ/ (v.)",
+          "phonetic_uk": "/ˈælaɪ/ (n.); /əˈlaɪ; ˈælaɪ/ (v.)",
+          "pos": "n./v.",
+          "meaning": "n. 同盟国；盟友；v. 与……结盟",
+          "note": "多音词：作名词读 /ˈælaɪ/，作动词读 /əˈlaɪ/ 或 /ˈælaɪ/；复数 allies；注意与 alley（小巷）区分",
+          "audio": {
+            "us": "audio/us/u01l03-39.mp3",
+            "uk": "audio/uk/u01l03-39.mp3"
+          }
+        },
+        {
+          "id": "u01l03-40",
+          "word": "coalition",
+          "tts_text": "coalition",
+          "phonetic_us": "/ˌkoʊəˈlɪʃn/",
+          "phonetic_uk": "/ˌkəʊəˈlɪʃn/",
+          "pos": "n.",
+          "meaning": "联合政府；联合体，联盟；联合",
+          "audio": {
+            "us": "audio/us/u01l03-40.mp3",
+            "uk": "audio/uk/u01l03-40.mp3"
+          }
+        },
+        {
+          "id": "u01l03-41",
+          "word": "log",
+          "tts_text": "log",
+          "phonetic_us": "/lɔːɡ/",
+          "phonetic_uk": "/lɒɡ/",
+          "pos": "n./v.",
+          "meaning": "n. 原木；航海日志；日记；v. 记录；行驶；伐木",
+          "audio": {
+            "us": "audio/us/u01l03-41.mp3",
+            "uk": "audio/uk/u01l03-41.mp3"
+          }
+        },
+        {
+          "id": "u01l03-42",
+          "word": "barrier",
+          "tts_text": "barrier",
+          "phonetic_us": "/ˈbæriər/",
+          "phonetic_uk": "/ˈbæriə(r)/",
+          "pos": "n.",
+          "meaning": "屏障，障碍物；关卡；分界线；隔阂",
+          "audio": {
+            "us": "audio/us/u01l03-42.mp3",
+            "uk": "audio/uk/u01l03-42.mp3"
+          }
+        },
+        {
+          "id": "u01l03-43",
+          "word": "timber",
+          "tts_text": "timber",
+          "phonetic_us": "/ˈtɪmbər/",
+          "phonetic_uk": "/ˈtɪmbə(r)/",
+          "pos": "n.",
+          "meaning": "树木，林木；木材，木料",
+          "audio": {
+            "us": "audio/us/u01l03-43.mp3",
+            "uk": "audio/uk/u01l03-43.mp3"
+          }
+        },
+        {
+          "id": "u01l03-44",
+          "word": "embarrass",
+          "tts_text": "embarrass",
+          "phonetic_us": "/ɪmˈbærəs/",
+          "phonetic_uk": "/ɪmˈbærəs/",
+          "pos": "v.",
+          "meaning": "使尴尬，使难堪",
+          "audio": {
+            "us": "audio/us/u01l03-44.mp3",
+            "uk": "audio/uk/u01l03-44.mp3"
+          }
+        },
+        {
+          "id": "u01l03-45",
+          "word": "awkward",
+          "tts_text": "awkward",
+          "phonetic_us": "/ˈɔːkwərd/",
+          "phonetic_uk": "/ˈɔːkwəd/",
+          "pos": "adj.",
+          "meaning": "令人尴尬的；笨拙的",
+          "audio": {
+            "us": "audio/us/u01l03-45.mp3",
+            "uk": "audio/uk/u01l03-45.mp3"
+          }
+        },
+        {
+          "id": "u01l03-46",
+          "word": "barren",
+          "tts_text": "barren",
+          "phonetic_us": "/ˈbærən/",
+          "phonetic_uk": "/ˈbærən/",
+          "pos": "adj.",
+          "meaning": "贫瘠的；不育的；不结果实的；无效果的",
+          "note": "注意与 baron（男爵）同音异形区分",
+          "audio": {
+            "us": "audio/us/u01l03-46.mp3",
+            "uk": "audio/uk/u01l03-46.mp3"
+          }
+        },
+        {
+          "id": "u01l03-47",
+          "word": "bargain",
+          "tts_text": "bargain",
+          "phonetic_us": "/ˈbɑːrɡən/",
+          "phonetic_uk": "/ˈbɑːɡən/",
+          "pos": "n./v.",
+          "meaning": "n. 便宜货；协议；交易；v. 讨价还价",
+          "audio": {
+            "us": "audio/us/u01l03-47.mp3",
+            "uk": "audio/uk/u01l03-47.mp3"
+          }
+        },
+        {
+          "id": "u01l03-48",
+          "word": "bare",
+          "tts_text": "bare",
+          "phonetic_us": "/ber/",
+          "phonetic_uk": "/beə(r)/",
+          "pos": "adj./v.",
+          "meaning": "adj. 赤裸的，裸露的；光秃秃的；v. 揭开；脱掉",
+          "note": "注意与 bear（熊；忍受）同音异形区分",
+          "audio": {
+            "us": "audio/us/u01l03-48.mp3",
+            "uk": "audio/uk/u01l03-48.mp3"
+          }
+        },
+        {
+          "id": "u01l03-49",
+          "word": "bald",
+          "tts_text": "bald",
+          "phonetic_us": "/bɔːld/",
+          "phonetic_uk": "/bɔːld/",
+          "pos": "adj.",
+          "meaning": "秃头的；光秃秃的；简单的；直截了当的",
+          "note": "注意与 bold（勇敢的，大胆的）拼写及发音区分",
+          "audio": {
+            "us": "audio/us/u01l03-49.mp3",
+            "uk": "audio/uk/u01l03-49.mp3"
+          }
+        },
+        {
+          "id": "u01l03-50",
+          "word": "bold",
+          "tts_text": "bold",
+          "phonetic_us": "/boʊld/",
+          "phonetic_uk": "/bəʊld/",
+          "pos": "adj.",
+          "meaning": "勇敢的，大胆的；鲁莽的",
+          "note": "注意与 bald（秃头的）拼写及发音区分",
+          "audio": {
+            "us": "audio/us/u01l03-50.mp3",
+            "uk": "audio/uk/u01l03-50.mp3"
+          }
+        },
+        {
+          "id": "u01l03-51",
+          "word": "cricket",
+          "tts_text": "cricket",
+          "phonetic_us": "/ˈkrɪkɪt/",
+          "phonetic_uk": "/ˈkrɪkɪt/",
+          "pos": "n.",
+          "meaning": "板球（运动）；蟋蟀",
+          "audio": {
+            "us": "audio/us/u01l03-51.mp3",
+            "uk": "audio/uk/u01l03-51.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "u01-l03-ext",
+      "unit": "Unit 1",
+      "lesson": "Lesson 3",
+      "category": "拓展词（扩）",
+      "title": "Unit 1 · Lesson 3 · 拓展词（扩）",
+      "words": [
+        {
+          "id": "u01l03-ext01",
+          "word": "terrorism",
+          "tts_text": "terrorism",
+          "phonetic_us": "/ˈterərɪzəm/",
+          "phonetic_uk": "/ˈterərɪzəm/",
+          "pos": "n.",
+          "meaning": "恐怖主义",
+          "note": "源自 terror",
+          "audio": {
+            "us": "audio/us/u01l03-ext01.mp3",
+            "uk": "audio/uk/u01l03-ext01.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext02",
+          "word": "terrorist",
+          "tts_text": "terrorist",
+          "phonetic_us": "/ˈterərɪst/",
+          "phonetic_uk": "/ˈterərɪst/",
+          "pos": "n.",
+          "meaning": "恐怖分子",
+          "note": "源自 terror",
+          "audio": {
+            "us": "audio/us/u01l03-ext02.mp3",
+            "uk": "audio/uk/u01l03-ext02.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext03",
+          "word": "terrible",
+          "tts_text": "terrible",
+          "phonetic_us": "/ˈterəbl/",
+          "phonetic_uk": "/ˈterəbl/",
+          "pos": "adj.",
+          "meaning": "可怕的；非常严重的",
+          "note": "源自 terrify",
+          "audio": {
+            "us": "audio/us/u01l03-ext03.mp3",
+            "uk": "audio/uk/u01l03-ext03.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext04",
+          "word": "terribly",
+          "tts_text": "terribly",
+          "phonetic_us": "/ˈterəbli/",
+          "phonetic_uk": "/ˈterəbli/",
+          "pos": "adv.",
+          "meaning": "非常，很",
+          "note": "源自 terrify",
+          "audio": {
+            "us": "audio/us/u01l03-ext04.mp3",
+            "uk": "audio/uk/u01l03-ext04.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext05",
+          "word": "fright",
+          "tts_text": "fright",
+          "phonetic_us": "/fraɪt/",
+          "phonetic_uk": "/fraɪt/",
+          "pos": "n.",
+          "meaning": "惊吓；恐怖",
+          "note": "源自 frighten",
+          "audio": {
+            "us": "audio/us/u01l03-ext05.mp3",
+            "uk": "audio/uk/u01l03-ext05.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext06",
+          "word": "scary",
+          "tts_text": "scary",
+          "phonetic_us": "/ˈskeri/",
+          "phonetic_uk": "/ˈskeəri/",
+          "pos": "adj.",
+          "meaning": "恐怖的；吓人的",
+          "note": "源自 scare",
+          "audio": {
+            "us": "audio/us/u01l03-ext06.mp3",
+            "uk": "audio/uk/u01l03-ext06.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext07",
+          "word": "deterrent",
+          "tts_text": "deterrent",
+          "phonetic_us": "/dɪˈtɜːrənt/",
+          "phonetic_uk": "/dɪˈterənt/",
+          "pos": "n./adj.",
+          "meaning": "n. 威慑物；adj. 威慑的；制止的",
+          "note": "源自 deter",
+          "audio": {
+            "us": "audio/us/u01l03-ext07.mp3",
+            "uk": "audio/uk/u01l03-ext07.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext08",
+          "word": "cautious",
+          "tts_text": "cautious",
+          "phonetic_us": "/ˈkɔːʃəs/",
+          "phonetic_uk": "/ˈkɔːʃəs/",
+          "pos": "adj.",
+          "meaning": "谨慎的，小心的",
+          "note": "源自 caution",
+          "audio": {
+            "us": "audio/us/u01l03-ext08.mp3",
+            "uk": "audio/uk/u01l03-ext08.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext09",
+          "word": "precautionary",
+          "tts_text": "precautionary",
+          "phonetic_us": "/prɪˈkɔːʃəneri/",
+          "phonetic_uk": "/prɪˈkɔːʃənəri/",
+          "pos": "adj.",
+          "meaning": "预先警戒的；小心的",
+          "note": "源自 precaution",
+          "audio": {
+            "us": "audio/us/u01l03-ext09.mp3",
+            "uk": "audio/uk/u01l03-ext09.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext10",
+          "word": "arousal",
+          "tts_text": "arousal",
+          "phonetic_us": "/əˈraʊzl/",
+          "phonetic_uk": "/əˈraʊzl/",
+          "pos": "n.",
+          "meaning": "激起，引起（感情、态度）",
+          "note": "源自 arouse",
+          "audio": {
+            "us": "audio/us/u01l03-ext10.mp3",
+            "uk": "audio/uk/u01l03-ext10.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext11",
+          "word": "complimentary",
+          "tts_text": "complimentary",
+          "phonetic_us": "/ˌkɑːmplɪˈmentri/",
+          "phonetic_uk": "/ˌkɒmplɪˈmentri/",
+          "pos": "adj.",
+          "meaning": "表示钦佩的；赞美的",
+          "note": "源自 compliment",
+          "audio": {
+            "us": "audio/us/u01l03-ext11.mp3",
+            "uk": "audio/uk/u01l03-ext11.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext12",
+          "word": "appraisal",
+          "tts_text": "appraisal",
+          "phonetic_us": "/əˈpreɪzl/",
+          "phonetic_uk": "/əˈpreɪzl/",
+          "pos": "n.",
+          "meaning": "评价；估价",
+          "note": "源自 appraise",
+          "audio": {
+            "us": "audio/us/u01l03-ext12.mp3",
+            "uk": "audio/uk/u01l03-ext12.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext13",
+          "word": "rewarding",
+          "tts_text": "rewarding",
+          "phonetic_us": "/rɪˈwɔːrdɪŋ/",
+          "phonetic_uk": "/rɪˈwɔːdɪŋ/",
+          "pos": "adj.",
+          "meaning": "值得的；有益的",
+          "note": "源自 reward",
+          "audio": {
+            "us": "audio/us/u01l03-ext13.mp3",
+            "uk": "audio/uk/u01l03-ext13.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext14",
+          "word": "catastrophic",
+          "tts_text": "catastrophic",
+          "phonetic_us": "/ˌkætəˈstrɑːfɪk/",
+          "phonetic_uk": "/ˌkætəˈstrɒfɪk/",
+          "pos": "adj.",
+          "meaning": "灾难性的",
+          "note": "源自 catastrophe",
+          "audio": {
+            "us": "audio/us/u01l03-ext14.mp3",
+            "uk": "audio/uk/u01l03-ext14.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext15",
+          "word": "applause",
+          "tts_text": "applause",
+          "phonetic_us": "/əˈplɔːz/",
+          "phonetic_uk": "/əˈplɔːz/",
+          "pos": "n.",
+          "meaning": "掌声；喝彩",
+          "note": "源自 applaud",
+          "audio": {
+            "us": "audio/us/u01l03-ext15.mp3",
+            "uk": "audio/uk/u01l03-ext15.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext16",
+          "word": "celebration",
+          "tts_text": "celebration",
+          "phonetic_us": "/ˌselɪˈbreɪʃn/",
+          "phonetic_uk": "/ˌselɪˈbreɪʃn/",
+          "pos": "n.",
+          "meaning": "庆典；庆祝活动",
+          "note": "源自 celebrate",
+          "audio": {
+            "us": "audio/us/u01l03-ext16.mp3",
+            "uk": "audio/uk/u01l03-ext16.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext17",
+          "word": "ceremonial",
+          "tts_text": "ceremonial",
+          "phonetic_us": "/ˌserɪˈmoʊniəl/",
+          "phonetic_uk": "/ˌserɪˈməʊniəl/",
+          "pos": "adj.",
+          "meaning": "礼仪的；礼节的",
+          "note": "源自 ceremony",
+          "audio": {
+            "us": "audio/us/u01l03-ext17.mp3",
+            "uk": "audio/uk/u01l03-ext17.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext18",
+          "word": "elevator",
+          "tts_text": "elevator",
+          "phonetic_us": "/ˈelɪveɪtər/",
+          "phonetic_uk": "/ˈelɪveɪtə(r)/",
+          "pos": "n.",
+          "meaning": "电梯；升降机",
+          "note": "源自 elevate",
+          "audio": {
+            "us": "audio/us/u01l03-ext18.mp3",
+            "uk": "audio/uk/u01l03-ext18.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext19",
+          "word": "elevation",
+          "tts_text": "elevation",
+          "phonetic_us": "/ˌelɪˈveɪʃn/",
+          "phonetic_uk": "/ˌelɪˈveɪʃn/",
+          "pos": "n.",
+          "meaning": "升高；提拔；提升",
+          "note": "源自 elevate",
+          "audio": {
+            "us": "audio/us/u01l03-ext19.mp3",
+            "uk": "audio/uk/u01l03-ext19.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext20",
+          "word": "eligibility",
+          "tts_text": "eligibility",
+          "phonetic_us": "/ˌelɪdʒəˈbɪləti/",
+          "phonetic_uk": "/ˌelɪdʒəˈbɪləti/",
+          "pos": "n.",
+          "meaning": "资格；合格",
+          "note": "源自 eligible",
+          "audio": {
+            "us": "audio/us/u01l03-ext20.mp3",
+            "uk": "audio/uk/u01l03-ext20.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext21",
+          "word": "elementary",
+          "tts_text": "elementary",
+          "phonetic_us": "/ˌelɪˈmentri/",
+          "phonetic_uk": "/ˌelɪˈmentri/",
+          "pos": "adj.",
+          "meaning": "基本的；初级的",
+          "note": "源自 element",
+          "audio": {
+            "us": "audio/us/u01l03-ext21.mp3",
+            "uk": "audio/uk/u01l03-ext21.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext22",
+          "word": "alliance",
+          "tts_text": "alliance",
+          "phonetic_us": "/əˈlaɪəns/",
+          "phonetic_uk": "/əˈlaɪəns/",
+          "pos": "n.",
+          "meaning": "联盟",
+          "note": "源自 ally",
+          "audio": {
+            "us": "audio/us/u01l03-ext22.mp3",
+            "uk": "audio/uk/u01l03-ext22.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext23",
+          "word": "embarrassment",
+          "tts_text": "embarrassment",
+          "phonetic_us": "/ɪmˈbærəsmənt/",
+          "phonetic_uk": "/ɪmˈbærəsmənt/",
+          "pos": "n.",
+          "meaning": "尴尬，困境",
+          "note": "源自 embarrass",
+          "audio": {
+            "us": "audio/us/u01l03-ext23.mp3",
+            "uk": "audio/uk/u01l03-ext23.mp3"
+          }
+        },
+        {
+          "id": "u01l03-ext24",
+          "word": "barely",
+          "tts_text": "barely",
+          "phonetic_us": "/ˈberli/",
+          "phonetic_uk": "/ˈbeəli/",
+          "pos": "adv.",
+          "meaning": "仅仅；勉强可能；几乎不",
+          "note": "源自 bare",
+          "audio": {
+            "us": "audio/us/u01l03-ext24.mp3",
+            "uk": "audio/uk/u01l03-ext24.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "u01-l04",
+      "unit": "Unit 1",
+      "lesson": "Lesson 4",
+      "category": "核心主词",
+      "title": "Unit 1 · Lesson 4 · 核心主词",
+      "words": [
+        {
+          "id": "u01l04-01",
+          "word": "emerge",
+          "tts_text": "emerge",
+          "phonetic_us": "/ɪˈmɜːrdʒ/",
+          "phonetic_uk": "/ɪˈmɜːdʒ/",
+          "pos": "v.",
+          "meaning": "出现，浮现；暴露；幸存下来",
+          "audio": {
+            "us": "audio/us/u01l04-01.mp3",
+            "uk": "audio/uk/u01l04-01.mp3"
+          }
+        },
+        {
+          "id": "u01l04-02",
+          "word": "emergency",
+          "tts_text": "emergency",
+          "phonetic_us": "/ɪˈmɜːrdʒənsi/",
+          "phonetic_uk": "/ɪˈmɜːdʒənsi/",
+          "pos": "n./adj.",
+          "meaning": "n. 突发事件，紧急情况；adj. 紧急的",
+          "audio": {
+            "us": "audio/us/u01l04-02.mp3",
+            "uk": "audio/uk/u01l04-02.mp3"
+          }
+        },
+        {
+          "id": "u01l04-03",
+          "word": "urgent",
+          "tts_text": "urgent",
+          "phonetic_us": "/ˈɜːrdʒənt/",
+          "phonetic_uk": "/ˈɜːdʒənt/",
+          "pos": "adj.",
+          "meaning": "紧急的，急切的",
+          "audio": {
+            "us": "audio/us/u01l04-03.mp3",
+            "uk": "audio/uk/u01l04-03.mp3"
+          }
+        },
+        {
+          "id": "u01l04-04",
+          "word": "haste",
+          "tts_text": "haste",
+          "phonetic_us": "/heɪst/",
+          "phonetic_uk": "/heɪst/",
+          "pos": "n.",
+          "meaning": "匆忙，仓促",
+          "audio": {
+            "us": "audio/us/u01l04-04.mp3",
+            "uk": "audio/uk/u01l04-04.mp3"
+          }
+        },
+        {
+          "id": "u01l04-05",
+          "word": "hasty",
+          "tts_text": "hasty",
+          "phonetic_us": "/ˈheɪsti/",
+          "phonetic_uk": "/ˈheɪsti/",
+          "pos": "adj.",
+          "meaning": "匆忙的；草率的",
+          "audio": {
+            "us": "audio/us/u01l04-05.mp3",
+            "uk": "audio/uk/u01l04-05.mp3"
+          }
+        },
+        {
+          "id": "u01l04-06",
+          "word": "submerge",
+          "tts_text": "submerge",
+          "phonetic_us": "/səbˈmɜːrdʒ/",
+          "phonetic_uk": "/səbˈmɜːdʒ/",
+          "pos": "v.",
+          "meaning": "淹没，浸没；掩盖",
+          "audio": {
+            "us": "audio/us/u01l04-06.mp3",
+            "uk": "audio/uk/u01l04-06.mp3"
+          }
+        },
+        {
+          "id": "u01l04-07",
+          "word": "submarine",
+          "tts_text": "submarine",
+          "phonetic_us": "/ˌsʌbməˈriːn; ˈsʌbməriːn/",
+          "phonetic_uk": "/ˌsʌbməˈriːn; ˈsʌbməriːn/",
+          "pos": "n./adj.",
+          "meaning": "n. 潜艇；adj. 海底的；水下的",
+          "audio": {
+            "us": "audio/us/u01l04-07.mp3",
+            "uk": "audio/uk/u01l04-07.mp3"
+          }
+        },
+        {
+          "id": "u01l04-08",
+          "word": "marine",
+          "tts_text": "marine",
+          "phonetic_us": "/məˈriːn/",
+          "phonetic_uk": "/məˈriːn/",
+          "pos": "adj.",
+          "meaning": "海洋的",
+          "audio": {
+            "us": "audio/us/u01l04-08.mp3",
+            "uk": "audio/uk/u01l04-08.mp3"
+          }
+        },
+        {
+          "id": "u01l04-09",
+          "word": "swamp",
+          "tts_text": "swamp",
+          "phonetic_us": "/swɑːmp/",
+          "phonetic_uk": "/swɒmp/",
+          "pos": "v./n.",
+          "meaning": "v. 使陷入；淹没；n. 沼泽(地)",
+          "audio": {
+            "us": "audio/us/u01l04-09.mp3",
+            "uk": "audio/uk/u01l04-09.mp3"
+          }
+        },
+        {
+          "id": "u01l04-10",
+          "word": "overwhelm",
+          "tts_text": "overwhelm",
+          "phonetic_us": "/ˌoʊvərˈwelm/",
+          "phonetic_uk": "/ˌəʊvəˈwelm/",
+          "pos": "v.",
+          "meaning": "压倒；击败；难以承受；淹没",
+          "audio": {
+            "us": "audio/us/u01l04-10.mp3",
+            "uk": "audio/uk/u01l04-10.mp3"
+          }
+        },
+        {
+          "id": "u01l04-11",
+          "word": "reel",
+          "tts_text": "reel",
+          "phonetic_us": "/riːl/",
+          "phonetic_uk": "/riːl/",
+          "pos": "n./v.",
+          "meaning": "n. 卷轴；卷盘；卷筒；v. 眩晕，天旋地转",
+          "note": "同音词区分：real（真实的）",
+          "audio": {
+            "us": "audio/us/u01l04-11.mp3",
+            "uk": "audio/uk/u01l04-11.mp3"
+          }
+        },
+        {
+          "id": "u01l04-12",
+          "word": "adore",
+          "tts_text": "adore",
+          "phonetic_us": "/əˈdɔːr/",
+          "phonetic_uk": "/əˈdɔː(r)/",
+          "pos": "v.",
+          "meaning": "爱慕；热爱",
+          "audio": {
+            "us": "audio/us/u01l04-12.mp3",
+            "uk": "audio/uk/u01l04-12.mp3"
+          }
+        },
+        {
+          "id": "u01l04-13",
+          "word": "admire",
+          "tts_text": "admire",
+          "phonetic_us": "/ədˈmaɪər/",
+          "phonetic_uk": "/ədˈmaɪə(r)/",
+          "pos": "v.",
+          "meaning": "赞美；欣赏；钦佩",
+          "audio": {
+            "us": "audio/us/u01l04-13.mp3",
+            "uk": "audio/uk/u01l04-13.mp3"
+          }
+        },
+        {
+          "id": "u01l04-14",
+          "word": "eradicate",
+          "tts_text": "eradicate",
+          "phonetic_us": "/ɪˈrædɪkeɪt/",
+          "phonetic_uk": "/ɪˈrædɪkeɪt/",
+          "pos": "v.",
+          "meaning": "根除，消灭；杜绝",
+          "audio": {
+            "us": "audio/us/u01l04-14.mp3",
+            "uk": "audio/uk/u01l04-14.mp3"
+          }
+        },
+        {
+          "id": "u01l04-15",
+          "word": "refrain",
+          "tts_text": "refrain",
+          "phonetic_us": "/rɪˈfreɪn/",
+          "phonetic_uk": "/rɪˈfreɪn/",
+          "pos": "v./n.",
+          "meaning": "v. 克制；避免；n. 经常重复的评价",
+          "audio": {
+            "us": "audio/us/u01l04-15.mp3",
+            "uk": "audio/uk/u01l04-15.mp3"
+          }
+        },
+        {
+          "id": "u01l04-16",
+          "word": "regulate",
+          "tts_text": "regulate",
+          "phonetic_us": "/ˈreɡjuleɪt/",
+          "phonetic_uk": "/ˈreɡjuleɪt/",
+          "pos": "v.",
+          "meaning": "控制，管理；调整，调节",
+          "audio": {
+            "us": "audio/us/u01l04-16.mp3",
+            "uk": "audio/uk/u01l04-16.mp3"
+          }
+        },
+        {
+          "id": "u01l04-17",
+          "word": "regular",
+          "tts_text": "regular",
+          "phonetic_us": "/ˈreɡjələr/",
+          "phonetic_uk": "/ˈreɡjələ(r)/",
+          "pos": "adj./n.",
+          "meaning": "adj. 规则的；有规律的；n. 常客",
+          "audio": {
+            "us": "audio/us/u01l04-17.mp3",
+            "uk": "audio/uk/u01l04-17.mp3"
+          }
+        },
+        {
+          "id": "u01l04-18",
+          "word": "irregular",
+          "tts_text": "irregular",
+          "phonetic_us": "/ɪˈreɡjələr/",
+          "phonetic_uk": "/ɪˈreɡjələ(r)/",
+          "pos": "adj.",
+          "meaning": "不整齐的；不规则的；不正常的",
+          "audio": {
+            "us": "audio/us/u01l04-18.mp3",
+            "uk": "audio/uk/u01l04-18.mp3"
+          }
+        },
+        {
+          "id": "u01l04-19",
+          "word": "deregulate",
+          "tts_text": "deregulate",
+          "phonetic_us": "/ˌdiːˈreɡjuleɪt/",
+          "phonetic_uk": "/ˌdiːˈreɡjuleɪt/",
+          "pos": "v.",
+          "meaning": "解除控制，撤销管制",
+          "audio": {
+            "us": "audio/us/u01l04-19.mp3",
+            "uk": "audio/uk/u01l04-19.mp3"
+          }
+        },
+        {
+          "id": "u01l04-20",
+          "word": "relate",
+          "tts_text": "relate",
+          "phonetic_us": "/rɪˈleɪt/",
+          "phonetic_uk": "/rɪˈleɪt/",
+          "pos": "v.",
+          "meaning": "有联系，有关联；讲述",
+          "audio": {
+            "us": "audio/us/u01l04-20.mp3",
+            "uk": "audio/uk/u01l04-20.mp3"
+          }
+        },
+        {
+          "id": "u01l04-21",
+          "word": "relative",
+          "tts_text": "relative",
+          "phonetic_us": "/ˈrelətɪv/",
+          "phonetic_uk": "/ˈrelətɪv/",
+          "pos": "n./adj.",
+          "meaning": "n. 亲戚，亲属；adj. 相关联的；比较的，相对的",
+          "audio": {
+            "us": "audio/us/u01l04-21.mp3",
+            "uk": "audio/uk/u01l04-21.mp3"
+          }
+        },
+        {
+          "id": "u01l04-22",
+          "word": "correlate",
+          "tts_text": "correlate",
+          "phonetic_us": "/ˈkɔːrəleɪt/",
+          "phonetic_uk": "/ˈkɒrəleɪt/",
+          "pos": "v.",
+          "meaning": "相互关联影响；相互依赖",
+          "audio": {
+            "us": "audio/us/u01l04-22.mp3",
+            "uk": "audio/uk/u01l04-22.mp3"
+          }
+        },
+        {
+          "id": "u01l04-23",
+          "word": "resort",
+          "tts_text": "resort",
+          "phonetic_us": "/rɪˈzɔːrt/",
+          "phonetic_uk": "/rɪˈzɔːt/",
+          "pos": "n./v.",
+          "meaning": "n. 求助；旅游胜地；v. (~to)求助于，诉诸",
+          "audio": {
+            "us": "audio/us/u01l04-23.mp3",
+            "uk": "audio/uk/u01l04-23.mp3"
+          }
+        },
+        {
+          "id": "u01l04-24",
+          "word": "haunt",
+          "tts_text": "haunt",
+          "phonetic_us": "/hɔːnt/",
+          "phonetic_uk": "/hɔːnt/",
+          "pos": "v./n.",
+          "meaning": "v. 萦绕于脑际，使难以忘却；n. 常去的地方",
+          "note": "注意与 hunt（打猎）拼写及读音区分",
+          "audio": {
+            "us": "audio/us/u01l04-24.mp3",
+            "uk": "audio/uk/u01l04-24.mp3"
+          }
+        },
+        {
+          "id": "u01l04-25",
+          "word": "hound",
+          "tts_text": "hound",
+          "phonetic_us": "/haʊnd/",
+          "phonetic_uk": "/haʊnd/",
+          "pos": "n./v.",
+          "meaning": "n. 猎(狐)犬；v. 追踪；追逐；纠缠",
+          "audio": {
+            "us": "audio/us/u01l04-25.mp3",
+            "uk": "audio/uk/u01l04-25.mp3"
+          }
+        },
+        {
+          "id": "u01l04-26",
+          "word": "forth",
+          "tts_text": "forth",
+          "phonetic_us": "/fɔːrθ/",
+          "phonetic_uk": "/fɔːθ/",
+          "pos": "adv.",
+          "meaning": "向前；往外",
+          "note": "同音词区分：fourth（第四）",
+          "audio": {
+            "us": "audio/us/u01l04-26.mp3",
+            "uk": "audio/uk/u01l04-26.mp3"
+          }
+        },
+        {
+          "id": "u01l04-27",
+          "word": "forthcoming",
+          "tts_text": "forthcoming",
+          "phonetic_us": "/ˌfɔːrθˈkʌmɪŋ/",
+          "phonetic_uk": "/ˌfɔːθˈkʌmɪŋ/",
+          "pos": "adj.",
+          "meaning": "即将发生的，即将出现的",
+          "audio": {
+            "us": "audio/us/u01l04-27.mp3",
+            "uk": "audio/uk/u01l04-27.mp3"
+          }
+        },
+        {
+          "id": "u01l04-28",
+          "word": "forecast",
+          "tts_text": "forecast",
+          "phonetic_us": "/ˈfɔːrkæst/",
+          "phonetic_uk": "/ˈfɔːkɑːst/",
+          "pos": "n./v.",
+          "meaning": "预测，预报",
+          "note": "不规则动词：过去式和过去分词为 forecast 或 forecasted",
+          "audio": {
+            "us": "audio/us/u01l04-28.mp3",
+            "uk": "audio/uk/u01l04-28.mp3"
+          }
+        },
+        {
+          "id": "u01l04-29",
+          "word": "cast",
+          "tts_text": "cast",
+          "phonetic_us": "/kæst/",
+          "phonetic_uk": "/kɑːst/",
+          "pos": "v./n.",
+          "meaning": "v. 投射；扔；浇铸；n. 演员表，全体演员；投，抛",
+          "note": "不规则动词：过去式和过去分词均为 cast",
+          "audio": {
+            "us": "audio/us/u01l04-29.mp3",
+            "uk": "audio/uk/u01l04-29.mp3"
+          }
+        },
+        {
+          "id": "u01l04-30",
+          "word": "broadcast",
+          "tts_text": "broadcast",
+          "phonetic_us": "/ˈbrɔːdkæst/",
+          "phonetic_uk": "/ˈbrɔːdkɑːst/",
+          "pos": "v./n.",
+          "meaning": "v. 广播；散布，传播；n. 广播节目",
+          "note": "不规则动词：过去式和过去分词为 broadcast（美式亦作 broadcasted）",
+          "audio": {
+            "us": "audio/us/u01l04-30.mp3",
+            "uk": "audio/uk/u01l04-30.mp3"
+          }
+        },
+        {
+          "id": "u01l04-31",
+          "word": "foretell",
+          "tts_text": "foretell",
+          "phonetic_us": "/fɔːrˈtel/",
+          "phonetic_uk": "/fɔːˈtel/",
+          "pos": "v.",
+          "meaning": "预言，预测",
+          "note": "不规则动词：过去式和过去分词为 foretold",
+          "audio": {
+            "us": "audio/us/u01l04-31.mp3",
+            "uk": "audio/uk/u01l04-31.mp3"
+          }
+        },
+        {
+          "id": "u01l04-32",
+          "word": "foremost",
+          "tts_text": "foremost",
+          "phonetic_us": "/ˈfɔːrmoʊst/",
+          "phonetic_uk": "/ˈfɔːməʊst/",
+          "pos": "adj./adv.",
+          "meaning": "adj. 最重要的；最前的；adv. 首先",
+          "audio": {
+            "us": "audio/us/u01l04-32.mp3",
+            "uk": "audio/uk/u01l04-32.mp3"
+          }
+        },
+        {
+          "id": "u01l04-33",
+          "word": "beforehand",
+          "tts_text": "beforehand",
+          "phonetic_us": "/bɪˈfɔːrhænd/",
+          "phonetic_uk": "/bɪˈfɔːhænd/",
+          "pos": "adv.",
+          "meaning": "预先，事先",
+          "audio": {
+            "us": "audio/us/u01l04-33.mp3",
+            "uk": "audio/uk/u01l04-33.mp3"
+          }
+        },
+        {
+          "id": "u01l04-34",
+          "word": "foresee",
+          "tts_text": "foresee",
+          "phonetic_us": "/fɔːrˈsiː/",
+          "phonetic_uk": "/fɔːˈsiː/",
+          "pos": "v.",
+          "meaning": "预料，预见，预知",
+          "note": "不规则动词：过去式 foresaw，过去分词 foreseen",
+          "audio": {
+            "us": "audio/us/u01l04-34.mp3",
+            "uk": "audio/uk/u01l04-34.mp3"
+          }
+        },
+        {
+          "id": "u01l04-35",
+          "word": "foresight",
+          "tts_text": "foresight",
+          "phonetic_us": "/ˈfɔːrsaɪt/",
+          "phonetic_uk": "/ˈfɔːsaɪt/",
+          "pos": "n.",
+          "meaning": "深谋远虑；先见之明",
+          "audio": {
+            "us": "audio/us/u01l04-35.mp3",
+            "uk": "audio/uk/u01l04-35.mp3"
+          }
+        },
+        {
+          "id": "u01l04-36",
+          "word": "sight",
+          "tts_text": "sight",
+          "phonetic_us": "/saɪt/",
+          "phonetic_uk": "/saɪt/",
+          "pos": "n./v.",
+          "meaning": "n. 视力，视觉；景象；v. 看到，发现",
+          "note": "同音词区分：site（地点；网站）、cite（引用）",
+          "audio": {
+            "us": "audio/us/u01l04-36.mp3",
+            "uk": "audio/uk/u01l04-36.mp3"
+          }
+        },
+        {
+          "id": "u01l04-37",
+          "word": "sightseeing",
+          "tts_text": "sightseeing",
+          "phonetic_us": "/ˈsaɪtsiːɪŋ/",
+          "phonetic_uk": "/ˈsaɪtsiːɪŋ/",
+          "pos": "n.",
+          "meaning": "观光",
+          "audio": {
+            "us": "audio/us/u01l04-37.mp3",
+            "uk": "audio/uk/u01l04-37.mp3"
+          }
+        },
+        {
+          "id": "u01l04-38",
+          "word": "oversight",
+          "tts_text": "oversight",
+          "phonetic_us": "/ˈoʊvərsaɪt/",
+          "phonetic_uk": "/ˈəʊvəsaɪt/",
+          "pos": "n.",
+          "meaning": "监督；疏忽，失察",
+          "audio": {
+            "us": "audio/us/u01l04-38.mp3",
+            "uk": "audio/uk/u01l04-38.mp3"
+          }
+        },
+        {
+          "id": "u01l04-39",
+          "word": "insight",
+          "tts_text": "insight",
+          "phonetic_us": "/ˈɪnsaɪt/",
+          "phonetic_uk": "/ˈɪnsaɪt/",
+          "pos": "n.",
+          "meaning": "洞察力；领悟，了解",
+          "note": "注意与 incite（煽动）同音区分",
+          "audio": {
+            "us": "audio/us/u01l04-39.mp3",
+            "uk": "audio/uk/u01l04-39.mp3"
+          }
+        },
+        {
+          "id": "u01l04-40",
+          "word": "horizon",
+          "tts_text": "horizon",
+          "phonetic_us": "/həˈraɪzn/",
+          "phonetic_uk": "/həˈraɪzn/",
+          "pos": "n.",
+          "meaning": "地平线；范围，视野",
+          "audio": {
+            "us": "audio/us/u01l04-40.mp3",
+            "uk": "audio/uk/u01l04-40.mp3"
+          }
+        },
+        {
+          "id": "u01l04-41",
+          "word": "orient",
+          "tts_text": "orient",
+          "phonetic_us": "/ˈɔːrient/ (v.); /ˈɔːriənt/ (n.)",
+          "phonetic_uk": "/ˈɔːrient/ (v.); /ˈɔːriənt/ (n.)",
+          "pos": "v./n.",
+          "meaning": "v. 确定方向；适应；n. 东方",
+          "note": "多音词：作动词读 /ˈɔːrient/，作名词读 /ˈɔːriənt/",
+          "audio": {
+            "us": "audio/us/u01l04-41.mp3",
+            "uk": "audio/uk/u01l04-41.mp3"
+          }
+        },
+        {
+          "id": "u01l04-42",
+          "word": "scene",
+          "tts_text": "scene",
+          "phonetic_us": "/siːn/",
+          "phonetic_uk": "/siːn/",
+          "pos": "n.",
+          "meaning": "风景，景色；舞台布景；情景；现场",
+          "note": "同音词区分：seen（see 的过去分词）",
+          "audio": {
+            "us": "audio/us/u01l04-42.mp3",
+            "uk": "audio/uk/u01l04-42.mp3"
+          }
+        },
+        {
+          "id": "u01l04-43",
+          "word": "scenario",
+          "tts_text": "scenario",
+          "phonetic_us": "/səˈnærioʊ/",
+          "phonetic_uk": "/səˈnɑːriəʊ/",
+          "pos": "n.",
+          "meaning": "设想；方案；场景",
+          "audio": {
+            "us": "audio/us/u01l04-43.mp3",
+            "uk": "audio/uk/u01l04-43.mp3"
+          }
+        },
+        {
+          "id": "u01l04-44",
+          "word": "landscape",
+          "tts_text": "landscape",
+          "phonetic_us": "/ˈlændskeɪp/",
+          "phonetic_uk": "/ˈlændskeɪp/",
+          "pos": "n.",
+          "meaning": "风景，景色",
+          "audio": {
+            "us": "audio/us/u01l04-44.mp3",
+            "uk": "audio/uk/u01l04-44.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "u01-l04-ext",
+      "unit": "Unit 1",
+      "lesson": "Lesson 4",
+      "category": "拓展词（扩）",
+      "title": "Unit 1 · Lesson 4 · 拓展词（扩）",
+      "words": [
+        {
+          "id": "u01l04-ext01",
+          "word": "emergence",
+          "tts_text": "emergence",
+          "phonetic_us": "/ɪˈmɜːrdʒəns/",
+          "phonetic_uk": "/ɪˈmɜːdʒəns/",
+          "pos": "n.",
+          "meaning": "出现",
+          "note": "源自 emerge",
+          "audio": {
+            "us": "audio/us/u01l04-ext01.mp3",
+            "uk": "audio/uk/u01l04-ext01.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext02",
+          "word": "urgency",
+          "tts_text": "urgency",
+          "phonetic_us": "/ˈɜːrdʒənsi/",
+          "phonetic_uk": "/ˈɜːdʒənsi/",
+          "pos": "n.",
+          "meaning": "紧急，迫切",
+          "note": "源自 urgent",
+          "audio": {
+            "us": "audio/us/u01l04-ext02.mp3",
+            "uk": "audio/uk/u01l04-ext02.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext03",
+          "word": "hasten",
+          "tts_text": "hasten",
+          "phonetic_us": "/ˈheɪsn/",
+          "phonetic_uk": "/ˈheɪsn/",
+          "pos": "v.",
+          "meaning": "促进，使加快",
+          "note": "源自 haste",
+          "audio": {
+            "us": "audio/us/u01l04-ext03.mp3",
+            "uk": "audio/uk/u01l04-ext03.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext04",
+          "word": "overwhelming",
+          "tts_text": "overwhelming",
+          "phonetic_us": "/ˌoʊvərˈwelmɪŋ/",
+          "phonetic_uk": "/ˌəʊvəˈwelmɪŋ/",
+          "pos": "adj.",
+          "meaning": "巨大的；压倒性的",
+          "note": "源自 overwhelm",
+          "audio": {
+            "us": "audio/us/u01l04-ext04.mp3",
+            "uk": "audio/uk/u01l04-ext04.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext05",
+          "word": "overwhelmingly",
+          "tts_text": "overwhelmingly",
+          "phonetic_us": "/ˌoʊvərˈwelmɪŋli/",
+          "phonetic_uk": "/ˌəʊvəˈwelmɪŋli/",
+          "pos": "adv.",
+          "meaning": "巨大地；压倒性地",
+          "note": "源自 overwhelm",
+          "audio": {
+            "us": "audio/us/u01l04-ext05.mp3",
+            "uk": "audio/uk/u01l04-ext05.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext06",
+          "word": "adorable",
+          "tts_text": "adorable",
+          "phonetic_us": "/əˈdɔːrəbl/",
+          "phonetic_uk": "/əˈdɔːrəbl/",
+          "pos": "adj.",
+          "meaning": "可爱的；讨人喜爱的",
+          "note": "源自 adore",
+          "audio": {
+            "us": "audio/us/u01l04-ext06.mp3",
+            "uk": "audio/uk/u01l04-ext06.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext07",
+          "word": "admirable",
+          "tts_text": "admirable",
+          "phonetic_us": "/ˈædmərəbl/",
+          "phonetic_uk": "/ˈædmərəbl/",
+          "pos": "adj.",
+          "meaning": "值得赞赏的，可钦佩的",
+          "note": "源自 admire",
+          "audio": {
+            "us": "audio/us/u01l04-ext07.mp3",
+            "uk": "audio/uk/u01l04-ext07.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext08",
+          "word": "eradication",
+          "tts_text": "eradication",
+          "phonetic_us": "/ɪˌrædɪˈkeɪʃn/",
+          "phonetic_uk": "/ɪˌrædɪˈkeɪʃn/",
+          "pos": "n.",
+          "meaning": "根除；消灭；杜绝",
+          "note": "源自 eradicate",
+          "audio": {
+            "us": "audio/us/u01l04-ext08.mp3",
+            "uk": "audio/uk/u01l04-ext08.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext09",
+          "word": "regulation",
+          "tts_text": "regulation",
+          "phonetic_us": "/ˌreɡjuˈleɪʃn/",
+          "phonetic_uk": "/ˌreɡjuˈleɪʃn/",
+          "pos": "n.",
+          "meaning": "规则；条例",
+          "note": "源自 regulate",
+          "audio": {
+            "us": "audio/us/u01l04-ext09.mp3",
+            "uk": "audio/uk/u01l04-ext09.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext10",
+          "word": "regulator",
+          "tts_text": "regulator",
+          "phonetic_us": "/ˈreɡjuleɪtər/",
+          "phonetic_uk": "/ˈreɡjuleɪtə(r)/",
+          "pos": "n.",
+          "meaning": "监管者；调节器",
+          "note": "源自 regulate",
+          "audio": {
+            "us": "audio/us/u01l04-ext10.mp3",
+            "uk": "audio/uk/u01l04-ext10.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext11",
+          "word": "regulatory",
+          "tts_text": "regulatory",
+          "phonetic_us": "/ˈreɡjələtɔːri/",
+          "phonetic_uk": "/ˈreɡjələtəri/",
+          "pos": "adj.",
+          "meaning": "具有监管权的，监管的",
+          "note": "源自 regulate",
+          "audio": {
+            "us": "audio/us/u01l04-ext11.mp3",
+            "uk": "audio/uk/u01l04-ext11.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext12",
+          "word": "regularity",
+          "tts_text": "regularity",
+          "phonetic_us": "/ˌreɡjuˈlærəti/",
+          "phonetic_uk": "/ˌreɡjuˈlærəti/",
+          "pos": "n.",
+          "meaning": "规律性；经常性；有规律的事物",
+          "note": "源自 regular",
+          "audio": {
+            "us": "audio/us/u01l04-ext12.mp3",
+            "uk": "audio/uk/u01l04-ext12.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext13",
+          "word": "deregulation",
+          "tts_text": "deregulation",
+          "phonetic_us": "/ˌdiːˌreɡjuˈleɪʃn/",
+          "phonetic_uk": "/ˌdiːˌreɡjuˈleɪʃn/",
+          "pos": "n.",
+          "meaning": "解除控制",
+          "note": "源自 deregulate",
+          "audio": {
+            "us": "audio/us/u01l04-ext13.mp3",
+            "uk": "audio/uk/u01l04-ext13.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext14",
+          "word": "relation",
+          "tts_text": "relation",
+          "phonetic_us": "/rɪˈleɪʃn/",
+          "phonetic_uk": "/rɪˈleɪʃn/",
+          "pos": "n.",
+          "meaning": "关系；联系；亲属",
+          "note": "源自 relate",
+          "audio": {
+            "us": "audio/us/u01l04-ext14.mp3",
+            "uk": "audio/uk/u01l04-ext14.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext15",
+          "word": "relationship",
+          "tts_text": "relationship",
+          "phonetic_us": "/rɪˈleɪʃnʃɪp/",
+          "phonetic_uk": "/rɪˈleɪʃnʃɪp/",
+          "pos": "n.",
+          "meaning": "关系，联系",
+          "note": "源自 relate",
+          "audio": {
+            "us": "audio/us/u01l04-ext15.mp3",
+            "uk": "audio/uk/u01l04-ext15.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext16",
+          "word": "relativity",
+          "tts_text": "relativity",
+          "phonetic_us": "/ˌreləˈtɪvəti/",
+          "phonetic_uk": "/ˌreləˈtɪvəti/",
+          "pos": "n.",
+          "meaning": "相对论；相对性",
+          "note": "源自 relative",
+          "audio": {
+            "us": "audio/us/u01l04-ext16.mp3",
+            "uk": "audio/uk/u01l04-ext16.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext17",
+          "word": "correlation",
+          "tts_text": "correlation",
+          "phonetic_us": "/ˌkɔːrəˈleɪʃn/",
+          "phonetic_uk": "/ˌkɒrəˈleɪʃn/",
+          "pos": "n.",
+          "meaning": "相关；关联",
+          "note": "源自 correlate",
+          "audio": {
+            "us": "audio/us/u01l04-ext17.mp3",
+            "uk": "audio/uk/u01l04-ext17.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext18",
+          "word": "correlative",
+          "tts_text": "correlative",
+          "phonetic_us": "/kəˈrelətɪv/",
+          "phonetic_uk": "/kəˈrelətɪv/",
+          "pos": "adj.",
+          "meaning": "密切相关的；互相依赖的",
+          "note": "源自 correlate",
+          "audio": {
+            "us": "audio/us/u01l04-ext18.mp3",
+            "uk": "audio/uk/u01l04-ext18.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext19",
+          "word": "foreseeable",
+          "tts_text": "foreseeable",
+          "phonetic_us": "/fɔːrˈsiːəbl/",
+          "phonetic_uk": "/fɔːˈsiːəbl/",
+          "pos": "adj.",
+          "meaning": "可预见的，可预知的",
+          "note": "源自 foresee",
+          "audio": {
+            "us": "audio/us/u01l04-ext19.mp3",
+            "uk": "audio/uk/u01l04-ext19.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext20",
+          "word": "insightful",
+          "tts_text": "insightful",
+          "phonetic_us": "/ɪnˈsaɪtfl/",
+          "phonetic_uk": "/ɪnˈsaɪtfl/",
+          "pos": "adj.",
+          "meaning": "富有洞察力的",
+          "note": "源自 insight",
+          "audio": {
+            "us": "audio/us/u01l04-ext20.mp3",
+            "uk": "audio/uk/u01l04-ext20.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext21",
+          "word": "horizontal",
+          "tts_text": "horizontal",
+          "phonetic_us": "/ˌhɔːrɪˈzɑːntl/",
+          "phonetic_uk": "/ˌhɒrɪˈzɒntl/",
+          "pos": "adj./n.",
+          "meaning": "adj. 水平的；与地面平行的；n. 水平面",
+          "note": "源自 horizon",
+          "audio": {
+            "us": "audio/us/u01l04-ext21.mp3",
+            "uk": "audio/uk/u01l04-ext21.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext22",
+          "word": "orientation",
+          "tts_text": "orientation",
+          "phonetic_us": "/ˌɔːriənˈteɪʃn/",
+          "phonetic_uk": "/ˌɔːriənˈteɪʃn/",
+          "pos": "n.",
+          "meaning": "方向；目标；观点",
+          "note": "源自 orient",
+          "audio": {
+            "us": "audio/us/u01l04-ext22.mp3",
+            "uk": "audio/uk/u01l04-ext22.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext23",
+          "word": "oriental",
+          "tts_text": "oriental",
+          "phonetic_us": "/ˌɔːriˈentl/",
+          "phonetic_uk": "/ˌɔːriˈentl/",
+          "pos": "adj.",
+          "meaning": "东亚的；东南亚的",
+          "note": "源自 orient",
+          "audio": {
+            "us": "audio/us/u01l04-ext23.mp3",
+            "uk": "audio/uk/u01l04-ext23.mp3"
+          }
+        },
+        {
+          "id": "u01l04-ext24",
+          "word": "scenic",
+          "tts_text": "scenic",
+          "phonetic_us": "/ˈsiːnɪk/",
+          "phonetic_uk": "/ˈsiːnɪk/",
+          "pos": "adj.",
+          "meaning": "风景优美的",
+          "note": "源自 scene",
+          "audio": {
+            "us": "audio/us/u01l04-ext24.mp3",
+            "uk": "audio/uk/u01l04-ext24.mp3"
           }
         }
       ]
