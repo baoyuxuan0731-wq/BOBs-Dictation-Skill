@@ -1,0 +1,17 @@
+{
+  "name": "BOBs Dictation · 英语听写室",
+  "short_name": "BOB听写",
+  "description": "选节、真乱序、自然人声连播、留白手写与错词重听的英语听写工具",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F7F4EE",
+  "theme_color": "#274C77",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# Raw PDFs and temporary drafts (never push copyrighted source books to public GitHub)
+inbox_pdfs/*
+!inbox_pdfs/.gitkeep
+*.pdf
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Temporary build / preview output
+_site/
+.tmp/
+.DS_Store
+Thumbs.db

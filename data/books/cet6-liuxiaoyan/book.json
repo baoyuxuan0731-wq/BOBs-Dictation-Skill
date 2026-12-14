@@ -1,0 +1,586 @@
+{
+  "id": "cet6-liuxiaoyan",
+  "title": "26英语六级 · 你还在背单词吗（刘晓艳）",
+  "subtitle": "按 Unit / Lesson 整理的六级核心词群听写词库（已入库 Unit 1 Lesson 1）",
+  "sourceNote": "整理自《26英语六级你还在背单词吗》（刘晓艳）词表，仅保留词条、音标与简明释义用于个人听写",
+  "defaultAccent": "us",
+  "updatedAt": "2026-12-14",
+  "sections": [
+    {
+      "id": "u01-l01",
+      "title": "Unit 1 · Lesson 1（核心主词）",
+      "words": [
+        {
+          "id": "u01l01-01",
+          "word": "ambition",
+          "tts_text": "ambition",
+          "phonetic_us": "/æmˈbɪʃn/",
+          "phonetic_uk": "/æmˈbɪʃn/",
+          "pos": "n.",
+          "meaning": "野心；雄心，抱负",
+          "audio": {
+            "us": "audio/us/u01l01-01.mp3",
+            "uk": "audio/uk/u01l01-01.mp3"
+          }
+        },
+        {
+          "id": "u01l01-02",
+          "word": "aggressive",
+          "tts_text": "aggressive",
+          "phonetic_us": "/əˈɡresɪv/",
+          "phonetic_uk": "/əˈɡresɪv/",
+          "pos": "adj.",
+          "meaning": "好斗的，侵略的；有进取心的",
+          "audio": {
+            "us": "audio/us/u01l01-02.mp3",
+            "uk": "audio/uk/u01l01-02.mp3"
+          }
+        },
+        {
+          "id": "u01l01-03",
+          "word": "congress",
+          "tts_text": "congress",
+          "phonetic_us": "/ˈkɑːŋɡrəs/",
+          "phonetic_uk": "/ˈkɒŋɡres/",
+          "pos": "n.",
+          "meaning": "国会，议会；代表大会",
+          "audio": {
+            "us": "audio/us/u01l01-03.mp3",
+            "uk": "audio/uk/u01l01-03.mp3"
+          }
+        },
+        {
+          "id": "u01l01-04",
+          "word": "parliament",
+          "tts_text": "parliament",
+          "phonetic_us": "/ˈpɑːrləmənt/",
+          "phonetic_uk": "/ˈpɑːləmənt/",
+          "pos": "n.",
+          "meaning": "议会，国会",
+          "audio": {
+            "us": "audio/us/u01l01-04.mp3",
+            "uk": "audio/uk/u01l01-04.mp3"
+          }
+        },
+        {
+          "id": "u01l01-05",
+          "word": "ambassador",
+          "tts_text": "ambassador",
+          "phonetic_us": "/æmˈbæsədər/",
+          "phonetic_uk": "/æmˈbæsədə(r)/",
+          "pos": "n.",
+          "meaning": "大使，使节；代表",
+          "audio": {
+            "us": "audio/us/u01l01-05.mp3",
+            "uk": "audio/uk/u01l01-05.mp3"
+          }
+        },
+        {
+          "id": "u01l01-06",
+          "word": "conquer",
+          "tts_text": "conquer",
+          "phonetic_us": "/ˈkɑːŋkər/",
+          "phonetic_uk": "/ˈkɒŋkə(r)/",
+          "pos": "v.",
+          "meaning": "战胜，征服；攻克",
+          "audio": {
+            "us": "audio/us/u01l01-06.mp3",
+            "uk": "audio/uk/u01l01-06.mp3"
+          }
+        },
+        {
+          "id": "u01l01-07",
+          "word": "eminent",
+          "tts_text": "eminent",
+          "phonetic_us": "/ˈemɪnənt/",
+          "phonetic_uk": "/ˈemɪnənt/",
+          "pos": "adj.",
+          "meaning": "杰出的，有名的；明显的",
+          "note": "注意与 imminent（迫近的）、prominent（突出的）区分",
+          "audio": {
+            "us": "audio/us/u01l01-07.mp3",
+            "uk": "audio/uk/u01l01-07.mp3"
+          }
+        },
+        {
+          "id": "u01l01-08",
+          "word": "prominent",
+          "tts_text": "prominent",
+          "phonetic_us": "/ˈprɑːmɪnənt/",
+          "phonetic_uk": "/ˈprɒmɪnənt/",
+          "pos": "adj.",
+          "meaning": "突出的；卓越的，著名的；重要的",
+          "audio": {
+            "us": "audio/us/u01l01-08.mp3",
+            "uk": "audio/uk/u01l01-08.mp3"
+          }
+        },
+        {
+          "id": "u01l01-09",
+          "word": "outstanding",
+          "tts_text": "outstanding",
+          "phonetic_us": "/aʊtˈstændɪŋ/",
+          "phonetic_uk": "/aʊtˈstændɪŋ/",
+          "pos": "adj.",
+          "meaning": "杰出的；突出的；重要的",
+          "audio": {
+            "us": "audio/us/u01l01-09.mp3",
+            "uk": "audio/uk/u01l01-09.mp3"
+          }
+        },
+        {
+          "id": "u01l01-10",
+          "word": "remark",
+          "tts_text": "remark",
+          "phonetic_us": "/rɪˈmɑːrk/",
+          "phonetic_uk": "/rɪˈmɑːk/",
+          "pos": "n./v.",
+          "meaning": "n. 言论；评论；v. 谈到；评论",
+          "audio": {
+            "us": "audio/us/u01l01-10.mp3",
+            "uk": "audio/uk/u01l01-10.mp3"
+          }
+        },
+        {
+          "id": "u01l01-11",
+          "word": "comment",
+          "tts_text": "comment",
+          "phonetic_us": "/ˈkɑːment/",
+          "phonetic_uk": "/ˈkɒment/",
+          "pos": "n./v.",
+          "meaning": "n. 评论；批评；v. 评论；表达意见",
+          "audio": {
+            "us": "audio/us/u01l01-11.mp3",
+            "uk": "audio/uk/u01l01-11.mp3"
+          }
+        },
+        {
+          "id": "u01l01-12",
+          "word": "commentary",
+          "tts_text": "commentary",
+          "phonetic_us": "/ˈkɑːmənteri/",
+          "phonetic_uk": "/ˈkɒməntri/",
+          "pos": "n.",
+          "meaning": "现场解说，实况报道；评注；批评",
+          "audio": {
+            "us": "audio/us/u01l01-12.mp3",
+            "uk": "audio/uk/u01l01-12.mp3"
+          }
+        },
+        {
+          "id": "u01l01-13",
+          "word": "commentator",
+          "tts_text": "commentator",
+          "phonetic_us": "/ˈkɑːmənteɪtər/",
+          "phonetic_uk": "/ˈkɒmənteɪtə(r)/",
+          "pos": "n.",
+          "meaning": "评论员；实况解说员",
+          "audio": {
+            "us": "audio/us/u01l01-13.mp3",
+            "uk": "audio/uk/u01l01-13.mp3"
+          }
+        },
+        {
+          "id": "u01l01-14",
+          "word": "brilliant",
+          "tts_text": "brilliant",
+          "phonetic_us": "/ˈbrɪliənt/",
+          "phonetic_uk": "/ˈbrɪliənt/",
+          "pos": "adj.",
+          "meaning": "明亮的；巧妙的；聪颖的；使人印象深刻的",
+          "audio": {
+            "us": "audio/us/u01l01-14.mp3",
+            "uk": "audio/uk/u01l01-14.mp3"
+          }
+        },
+        {
+          "id": "u01l01-15",
+          "word": "fabulous",
+          "tts_text": "fabulous",
+          "phonetic_us": "/ˈfæbjələs/",
+          "phonetic_uk": "/ˈfæbjələs/",
+          "pos": "adj.",
+          "meaning": "极好的，绝妙的；巨大的",
+          "audio": {
+            "us": "audio/us/u01l01-15.mp3",
+            "uk": "audio/uk/u01l01-15.mp3"
+          }
+        },
+        {
+          "id": "u01l01-16",
+          "word": "terrific",
+          "tts_text": "terrific",
+          "phonetic_us": "/təˈrɪfɪk/",
+          "phonetic_uk": "/təˈrɪfɪk/",
+          "pos": "adj.",
+          "meaning": "极好的；了不起的；巨大的",
+          "note": "注意与 terrible（可怕的）拼写及词义区分",
+          "audio": {
+            "us": "audio/us/u01l01-16.mp3",
+            "uk": "audio/uk/u01l01-16.mp3"
+          }
+        },
+        {
+          "id": "u01l01-17",
+          "word": "grand",
+          "tts_text": "grand",
+          "phonetic_us": "/ɡrænd/",
+          "phonetic_uk": "/ɡrænd/",
+          "pos": "adj.",
+          "meaning": "壮丽的，堂皇的；宏大的；极好的",
+          "audio": {
+            "us": "audio/us/u01l01-17.mp3",
+            "uk": "audio/uk/u01l01-17.mp3"
+          }
+        },
+        {
+          "id": "u01l01-18",
+          "word": "magnificent",
+          "tts_text": "magnificent",
+          "phonetic_us": "/mæɡˈnɪfɪsnt/",
+          "phonetic_uk": "/mæɡˈnɪfɪsnt/",
+          "pos": "adj.",
+          "meaning": "壮丽的，宏伟的",
+          "audio": {
+            "us": "audio/us/u01l01-18.mp3",
+            "uk": "audio/uk/u01l01-18.mp3"
+          }
+        },
+        {
+          "id": "u01l01-19",
+          "word": "magnitude",
+          "tts_text": "magnitude",
+          "phonetic_us": "/ˈmæɡnɪtuːd/",
+          "phonetic_uk": "/ˈmæɡnɪtjuːd/",
+          "pos": "n.",
+          "meaning": "重大，重要性",
+          "audio": {
+            "us": "audio/us/u01l01-19.mp3",
+            "uk": "audio/uk/u01l01-19.mp3"
+          }
+        },
+        {
+          "id": "u01l01-20",
+          "word": "magnify",
+          "tts_text": "magnify",
+          "phonetic_us": "/ˈmæɡnɪfaɪ/",
+          "phonetic_uk": "/ˈmæɡnɪfaɪ/",
+          "pos": "v.",
+          "meaning": "放大，扩大；增强；夸大",
+          "audio": {
+            "us": "audio/us/u01l01-20.mp3",
+            "uk": "audio/uk/u01l01-20.mp3"
+          }
+        },
+        {
+          "id": "u01l01-21",
+          "word": "exception",
+          "tts_text": "exception",
+          "phonetic_us": "/ɪkˈsepʃn/",
+          "phonetic_uk": "/ɪkˈsepʃn/",
+          "pos": "n.",
+          "meaning": "例外",
+          "audio": {
+            "us": "audio/us/u01l01-21.mp3",
+            "uk": "audio/uk/u01l01-21.mp3"
+          }
+        },
+        {
+          "id": "u01l01-22",
+          "word": "exceptional",
+          "tts_text": "exceptional",
+          "phonetic_us": "/ɪkˈsepʃənl/",
+          "phonetic_uk": "/ɪkˈsepʃənl/",
+          "pos": "adj.",
+          "meaning": "杰出的；不寻常的，罕见的；特别的",
+          "audio": {
+            "us": "audio/us/u01l01-22.mp3",
+            "uk": "audio/uk/u01l01-22.mp3"
+          }
+        },
+        {
+          "id": "u01l01-23",
+          "word": "exemplary",
+          "tts_text": "exemplary",
+          "phonetic_us": "/ɪɡˈzempləri/",
+          "phonetic_uk": "/ɪɡˈzempləri/",
+          "pos": "adj.",
+          "meaning": "典范的，可作榜样的",
+          "audio": {
+            "us": "audio/us/u01l01-23.mp3",
+            "uk": "audio/uk/u01l01-23.mp3"
+          }
+        },
+        {
+          "id": "u01l01-24",
+          "word": "instance",
+          "tts_text": "instance",
+          "phonetic_us": "/ˈɪnstəns/",
+          "phonetic_uk": "/ˈɪnstəns/",
+          "pos": "n./v.",
+          "meaning": "n. 例子，事例；v. 举……为例",
+          "audio": {
+            "us": "audio/us/u01l01-24.mp3",
+            "uk": "audio/uk/u01l01-24.mp3"
+          }
+        },
+        {
+          "id": "u01l01-25",
+          "word": "tremendous",
+          "tts_text": "tremendous",
+          "phonetic_us": "/trəˈmendəs/",
+          "phonetic_uk": "/trəˈmendəs/",
+          "pos": "adj.",
+          "meaning": "巨大的，极大的；极好的",
+          "audio": {
+            "us": "audio/us/u01l01-25.mp3",
+            "uk": "audio/uk/u01l01-25.mp3"
+          }
+        },
+        {
+          "id": "u01l01-26",
+          "word": "coordinate",
+          "tts_text": "coordinate",
+          "phonetic_us": "/koʊˈɔːrdɪnət/ (n.); /koʊˈɔːrdɪneɪt/ (v.)",
+          "phonetic_uk": "/kəʊˈɔːdɪnət/ (n.); /kəʊˈɔːdɪneɪt/ (v.)",
+          "pos": "n./v.",
+          "meaning": "n. 坐标；套装；v. 使协调；使相互配合",
+          "note": "多音词：作名词读 /kəʊˈɔːdɪnət/，作动词读 /kəʊˈɔːdɪneɪt/",
+          "audio": {
+            "us": "audio/us/u01l01-26.mp3",
+            "uk": "audio/uk/u01l01-26.mp3"
+          }
+        },
+        {
+          "id": "u01l01-27",
+          "word": "subordinate",
+          "tts_text": "subordinate",
+          "phonetic_us": "/səˈbɔːrdɪnət/ (n./adj.); /səˈbɔːrdɪneɪt/ (v.)",
+          "phonetic_uk": "/səˈbɔːdɪnət/ (n./adj.); /səˈbɔːdɪneɪt/ (v.)",
+          "pos": "n./adj./v.",
+          "meaning": "n. 下属；adj. 下级的；次要的；v. 把……置于次要地位；使从属于……",
+          "note": "多音词：作名词/形容词读 /səˈbɔːdɪnət/，作动词读 /səˈbɔːdɪneɪt/",
+          "audio": {
+            "us": "audio/us/u01l01-27.mp3",
+            "uk": "audio/uk/u01l01-27.mp3"
+          }
+        },
+        {
+          "id": "u01l01-28",
+          "word": "commonplace",
+          "tts_text": "commonplace",
+          "phonetic_us": "/ˈkɑːmənpleɪs/",
+          "phonetic_uk": "/ˈkɒmənpleɪs/",
+          "pos": "n./adj.",
+          "meaning": "n. 常见的事，平常的事；老生常谈；adj. 普通的",
+          "audio": {
+            "us": "audio/us/u01l01-28.mp3",
+            "uk": "audio/uk/u01l01-28.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "u01-l01-ext",
+      "title": "Unit 1 · Lesson 1（拓展词 · 扩）",
+      "words": [
+        {
+          "id": "u01l01-ext01",
+          "word": "ambitious",
+          "tts_text": "ambitious",
+          "phonetic_us": "/æmˈbɪʃəs/",
+          "phonetic_uk": "/æmˈbɪʃəs/",
+          "pos": "adj.",
+          "meaning": "有雄心的，有抱负的",
+          "note": "源自 ambition",
+          "audio": {
+            "us": "audio/us/u01l01-ext01.mp3",
+            "uk": "audio/uk/u01l01-ext01.mp3"
+          }
+        },
+        {
+          "id": "u01l01-ext02",
+          "word": "aggression",
+          "tts_text": "aggression",
+          "phonetic_us": "/əˈɡreʃn/",
+          "phonetic_uk": "/əˈɡreʃn/",
+          "pos": "n.",
+          "meaning": "攻击性；侵略",
+          "note": "源自 aggressive",
+          "audio": {
+            "us": "audio/us/u01l01-ext02.mp3",
+            "uk": "audio/uk/u01l01-ext02.mp3"
+          }
+        },
+        {
+          "id": "u01l01-ext03",
+          "word": "congressional",
+          "tts_text": "congressional",
+          "phonetic_us": "/kənˈɡreʃənl/",
+          "phonetic_uk": "/kənˈɡreʃənl/",
+          "pos": "adj.",
+          "meaning": "国会的；代表大会的",
+          "note": "源自 congress",
+          "audio": {
+            "us": "audio/us/u01l01-ext03.mp3",
+            "uk": "audio/uk/u01l01-ext03.mp3"
+          }
+        },
+        {
+          "id": "u01l01-ext04",
+          "word": "parliamentary",
+          "tts_text": "parliamentary",
+          "phonetic_us": "/ˌpɑːrləˈmentri/",
+          "phonetic_uk": "/ˌpɑːləˈmentri/",
+          "pos": "adj.",
+          "meaning": "议会的，国会的",
+          "note": "源自 parliament",
+          "audio": {
+            "us": "audio/us/u01l01-ext04.mp3",
+            "uk": "audio/uk/u01l01-ext04.mp3"
+          }
+        },
+        {
+          "id": "u01l01-ext05",
+          "word": "conquest",
+          "tts_text": "conquest",
+          "phonetic_us": "/ˈkɑːŋkwest/",
+          "phonetic_uk": "/ˈkɒŋkwest/",
+          "pos": "n.",
+          "meaning": "征服；占领；占领的地区",
+          "note": "源自 conquer",
+          "audio": {
+            "us": "audio/us/u01l01-ext05.mp3",
+            "uk": "audio/uk/u01l01-ext05.mp3"
+          }
+        },
+        {
+          "id": "u01l01-ext06",
+          "word": "conqueror",
+          "tts_text": "conqueror",
+          "phonetic_us": "/ˈkɑːŋkərər/",
+          "phonetic_uk": "/ˈkɒŋkərə(r)/",
+          "pos": "n.",
+          "meaning": "征服者；占领者；胜利者",
+          "note": "源自 conquer",
+          "audio": {
+            "us": "audio/us/u01l01-ext06.mp3",
+            "uk": "audio/uk/u01l01-ext06.mp3"
+          }
+        },
+        {
+          "id": "u01l01-ext07",
+          "word": "eminence",
+          "tts_text": "eminence",
+          "phonetic_us": "/ˈemɪnəns/",
+          "phonetic_uk": "/ˈemɪnəns/",
+          "pos": "n.",
+          "meaning": "卓越，著名",
+          "note": "源自 eminent",
+          "audio": {
+            "us": "audio/us/u01l01-ext07.mp3",
+            "uk": "audio/uk/u01l01-ext07.mp3"
+          }
+        },
+        {
+          "id": "u01l01-ext08",
+          "word": "prominence",
+          "tts_text": "prominence",
+          "phonetic_us": "/ˈprɑːmɪnəns/",
+          "phonetic_uk": "/ˈprɒmɪnəns/",
+          "pos": "n.",
+          "meaning": "重要；突出；卓越；出名",
+          "note": "源自 prominent",
+          "audio": {
+            "us": "audio/us/u01l01-ext08.mp3",
+            "uk": "audio/uk/u01l01-ext08.mp3"
+          }
+        },
+        {
+          "id": "u01l01-ext09",
+          "word": "remarkable",
+          "tts_text": "remarkable",
+          "phonetic_us": "/rɪˈmɑːrkəbl/",
+          "phonetic_uk": "/rɪˈmɑːkəbl/",
+          "pos": "adj.",
+          "meaning": "显著的；非凡的",
+          "note": "源自 remark",
+          "audio": {
+            "us": "audio/us/u01l01-ext09.mp3",
+            "uk": "audio/uk/u01l01-ext09.mp3"
+          }
+        },
+        {
+          "id": "u01l01-ext10",
+          "word": "brilliance",
+          "tts_text": "brilliance",
+          "phonetic_us": "/ˈbrɪliəns/",
+          "phonetic_uk": "/ˈbrɪliəns/",
+          "pos": "n.",
+          "meaning": "才华；光彩",
+          "note": "源自 brilliant",
+          "audio": {
+            "us": "audio/us/u01l01-ext10.mp3",
+            "uk": "audio/uk/u01l01-ext10.mp3"
+          }
+        },
+        {
+          "id": "u01l01-ext11",
+          "word": "exemplify",
+          "tts_text": "exemplify",
+          "phonetic_us": "/ɪɡˈzemplɪfaɪ/",
+          "phonetic_uk": "/ɪɡˈzemplɪfaɪ/",
+          "pos": "v.",
+          "meaning": "举例说明；是……的典范/榜样",
+          "note": "源自 exemplary",
+          "audio": {
+            "us": "audio/us/u01l01-ext11.mp3",
+            "uk": "audio/uk/u01l01-ext11.mp3"
+          }
+        },
+        {
+          "id": "u01l01-ext12",
+          "word": "coordination",
+          "tts_text": "coordination",
+          "phonetic_us": "/koʊˌɔːrdɪˈneɪʃn/",
+          "phonetic_uk": "/kəʊˌɔːdɪˈneɪʃn/",
+          "pos": "n.",
+          "meaning": "协作；协调；配合",
+          "note": "源自 coordinate",
+          "audio": {
+            "us": "audio/us/u01l01-ext12.mp3",
+            "uk": "audio/uk/u01l01-ext12.mp3"
+          }
+        },
+        {
+          "id": "u01l01-ext13",
+          "word": "coordinator",
+          "tts_text": "coordinator",
+          "phonetic_us": "/koʊˈɔːrdɪneɪtər/",
+          "phonetic_uk": "/kəʊˈɔːdɪneɪtə(r)/",
+          "pos": "n.",
+          "meaning": "协调者",
+          "note": "源自 coordinate",
+          "audio": {
+            "us": "audio/us/u01l01-ext13.mp3",
+            "uk": "audio/uk/u01l01-ext13.mp3"
+          }
+        },
+        {
+          "id": "u01l01-ext14",
+          "word": "subordination",
+          "tts_text": "subordination",
+          "phonetic_us": "/səˌbɔːrdɪˈneɪʃn/",
+          "phonetic_uk": "/səˌbɔːdɪˈneɪʃn/",
+          "pos": "n.",
+          "meaning": "附属；从属",
+          "note": "源自 subordinate",
+          "audio": {
+            "us": "audio/us/u01l01-ext14.mp3",
+            "uk": "audio/uk/u01l01-ext14.mp3"
+          }
+        }
+      ]
+    }
+  ]
+}

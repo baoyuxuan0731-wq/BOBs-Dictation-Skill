@@ -1,0 +1,79 @@
+export const STORAGE_KEYS = {
+  settings: 'bobs_dictation_v1_settings',
+  mistakes: 'bobs_dictation_v1_mistakes',
+  stats: 'bobs_dictation_v1_stats',
+  theme: 'bobs_dictation_v1_theme',
+};
+
+export const DEFAULT_SETTINGS = {
+  shuffle: true,
+  accent: 'us', // 'us' | 'uk'
+  repeatCount: 2, // 1 | 2 | 3
+  repeatGapSec: 1.4,
+  rate: 1.0, // 0.75 | 0.85 | 1.0 | 1.15
+  pauseMode: 'dynamic', // 'dynamic' | 'fixed'
+  dynamicPace: 'standard', // 'fast' | 'standard' | 'relaxed'
+  fixedPauseSec: 6, // 3..20
+  chimeEnabled: true,
+  endTickEnabled: true,
+  announceNumber: false,
+  hintMode: 'confusable', // 'none' | 'confusable' | 'pos' | 'meaning'
+  autoPauseHidden: true,
+  limitCount: 0, // 0 = all words
+};
+
+const PACE_MULTIPLIERS = {
+  fast: 0.78,
+  standard: 1.0,
+  relaxed: 1.35,
+};
+
+/**
+ * Compute writing pause duration (ms) for a given English word or phrase.
+ */
+export function computeWritingPauseMs(wordText, settings) {
+  if (settings.pauseMode === 'fixed') {
+    const sec = Math.max(3, Math.min(25, Number(settings.fixedPauseSec) || 6));
+    return sec * 1000;
+  }
+
+  const clean = String(wordText || '').replace(/\([^)]*\)/g, '').trim();
+  const letters = (clean.match(/[a-zA-Z]/g) || []).length || Math.max(4, clean.length);
+  const words = clean.split(/\s+/).filter(Boolean).length || 1;
+  const mult = PACE_MULTIPLIERS[settings.dynamicPace] || 1.0;
+
+  const rawSec = (3.2 + letters * 0.34 + Math.max(0, words - 1) * 0.85) * mult;
+  const clamped = Math.max(3.5, Math.min(16.0, rawSec));
+  const roundedHalf = Math.round(clamped * 2) / 2;
+  return roundedHalf * 1000;
+}
+
+/**
+ * Resolve data directory base URL cleanly across GitHub Pages, serve.py, and /web/ direct preview.
+ */
+export async function resolveDataBase() {
+  const candidates = ['./data', '../data'];
+  for (const base of candidates) {
+    try {
+      const res = await fetch(`${base}/index.json`, { cache: 'no-store' });
+      if (res.ok) {
+        return { base, index: await res.json() };
+      }
+    } catch {
+      // Try next candidate
+    }
+  }
+  throw new Error('找不到词库索引 data/index.json，请先运行 python scripts/build_index.py 或检查部署路径。');
+}
+
+/**
+ * Fisher-Yates unbiased shuffle returning a new array.
+ */
+export function shuffleArray(items) {
+  const arr = items.slice();
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}

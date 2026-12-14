@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-14T10:23:09Z",
+  "bookCount": 2,
+  "books": [
+    {
+      "id": "cet6-liuxiaoyan",
+      "title": "26英语六级 · 你还在背单词吗（刘晓艳）",
+      "subtitle": "按 Unit / Lesson 整理的六级核心词群听写词库（已入库 Unit 1 Lesson 1）",
+      "sourceNote": "整理自《26英语六级你还在背单词吗》（刘晓艳）词表，仅保留词条、音标与简明释义用于个人听写",
+      "defaultAccent": "us",
+      "accentsAvailable": [
+        "us",
+        "uk"
+      ],
+      "sectionCount": 2,
+      "wordCount": 42,
+      "updatedAt": "2026-12-14",
+      "path": "books/cet6-liuxiaoyan/book.json",
+      "sectionTitles": [
+        "Unit 1 · Lesson 1（核心主词）",
+        "Unit 1 · Lesson 1（拓展词 · 扩）"
+      ]
+    },
+    {
+      "id": "demo-academic-core",
+      "title": "Academic English Core (示范词库)",
+      "subtitle": "2 节 · 24 个高频学术英语单词与短语，含美/英双口音自然音频",
+      "sourceNote": "BOBs-Dictation-Skill 内置原创示例词库",
+      "defaultAccent": "us",
+      "accentsAvailable": [
+        "us",
+        "uk"
+      ],
+      "sectionCount": 2,
+      "wordCount": 24,
+      "updatedAt": "2026-12-14",
+      "path": "books/demo-academic-core/book.json",
+      "sectionTitles": [
+        "Unit 1 · Research & Reasoning",
+        "Unit 2 · Academic Phrases & Confusables"
+      ]
+    }
+  ]
+}
