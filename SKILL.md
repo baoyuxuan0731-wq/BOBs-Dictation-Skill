@@ -43,8 +43,11 @@ description: >-
   "updatedAt": "2026-12-14",
   "sections": [
     {
-      "id": "unit-01",
-      "title": "Unit 1 · 章节名",
+      "id": "u01-l01",
+      "unit": "Unit 1",
+      "lesson": "Lesson 1",
+      "category": "核心主词",
+      "title": "Unit 1 · Lesson 1 · 核心主词",
       "words": [
         {
           "id": "u01-001",

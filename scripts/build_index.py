@@ -28,6 +28,18 @@ def build_index() -> None:
         sections = data.get("sections", [])
         word_count = sum(len(sec.get("words", [])) for sec in sections)
 
+        units_seen = []
+        lessons_seen = []
+        for sec in sections:
+            u = (sec.get("unit") or "").strip()
+            l = (sec.get("lesson") or "").strip()
+            if u and u not in units_seen:
+                units_seen.append(u)
+            if l:
+                key = f"{u}::{l}"
+                if key not in lessons_seen:
+                    lessons_seen.append(key)
+
         accents_available = []
         for accent in ("us", "uk"):
             accent_dir = book_dir / "audio" / accent
@@ -43,10 +55,13 @@ def build_index() -> None:
                 "defaultAccent": data.get("defaultAccent", "us"),
                 "accentsAvailable": accents_available,
                 "sectionCount": len(sections),
+                "unitCount": len(units_seen),
+                "lessonCount": len(lessons_seen),
                 "wordCount": word_count,
                 "updatedAt": data.get("updatedAt", ""),
                 "path": f"books/{data['id']}/book.json",
                 "sectionTitles": [sec.get("title", sec.get("id", "")) for sec in sections],
+                "unitTitles": units_seen,
             }
         )
 

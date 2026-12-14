@@ -8,7 +8,10 @@
   "sections": [
     {
       "id": "u01-l01",
-      "title": "Unit 1 · Lesson 1（核心主词）",
+      "unit": "Unit 1",
+      "lesson": "Lesson 1",
+      "category": "核心主词",
+      "title": "Unit 1 · Lesson 1 · 核心主词",
       "words": [
         {
           "id": "u01l01-01",
@@ -382,7 +385,10 @@
     },
     {
       "id": "u01-l01-ext",
-      "title": "Unit 1 · Lesson 1（拓展词 · 扩）",
+      "unit": "Unit 1",
+      "lesson": "Lesson 1",
+      "category": "拓展词（扩）",
+      "title": "Unit 1 · Lesson 1 · 拓展词（扩）",
       "words": [
         {
           "id": "u01l01-ext01",

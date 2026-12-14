@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-14T10:23:09Z",
+  "generatedAt": "2026-12-14T10:44:08Z",
   "bookCount": 2,
   "books": [
     {
@@ -14,12 +14,17 @@
         "uk"
       ],
       "sectionCount": 2,
+      "unitCount": 1,
+      "lessonCount": 1,
       "wordCount": 42,
       "updatedAt": "2026-12-14",
       "path": "books/cet6-liuxiaoyan/book.json",
       "sectionTitles": [
-        "Unit 1 · Lesson 1（核心主词）",
-        "Unit 1 · Lesson 1（拓展词 · 扩）"
+        "Unit 1 · Lesson 1 · 核心主词",
+        "Unit 1 · Lesson 1 · 拓展词（扩）"
+      ],
+      "unitTitles": [
+        "Unit 1"
       ]
     },
     {
@@ -33,13 +38,16 @@
         "uk"
       ],
       "sectionCount": 2,
+      "unitCount": 0,
+      "lessonCount": 0,
       "wordCount": 24,
       "updatedAt": "2026-12-14",
       "path": "books/demo-academic-core/book.json",
       "sectionTitles": [
         "Unit 1 · Research & Reasoning",
         "Unit 2 · Academic Phrases & Confusables"
-      ]
+      ],
+      "unitTitles": []
     }
   ]
 }

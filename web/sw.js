@@ -1,4 +1,4 @@
-const CACHE_SHELL = 'bobs-dictation-shell-v1';
+const CACHE_SHELL = 'bobs-dictation-shell-v2';
 const CACHE_AUDIO = 'bobs-dictation-audio-v1';
 
 const SHELL_ASSETS = [

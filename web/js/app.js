@@ -21,6 +21,8 @@ const state = {
   view: 'home', // home | book | dictation | review | mistakes
   activeBook: null,
   selectedSectionIds: new Set(),
+  collapsedUnits: new Set(),
+  collapsedLessons: new Set(),
   settings: store.getSettings(),
   mistakeFilterBookId: 'all',
 
@@ -130,6 +132,14 @@ function renderHome() {
             : `<span class="chip">浏览器语音</span>`;
           const mistakeChip =
             mistakeCount > 0 ? `<span class="chip danger">错词 ${mistakeCount}</span>` : '';
+          const structureChips =
+            book.unitCount > 0 && book.lessonCount > 0
+              ? `<span class="chip">${book.unitCount} 单元</span><span class="chip">${book.lessonCount} 课</span>`
+              : `<span class="chip">${book.sectionCount} 节</span>`;
+          const footerSummary =
+            book.unitTitles && book.unitTitles.length
+              ? `${book.unitTitles.slice(0, 3).join(' · ')}${book.unitTitles.length > 3 ? ' …' : ''}`
+              : `${(book.sectionTitles || []).slice(0, 2).join(' · ')}${book.sectionCount > 2 ? ' …' : ''}`;
 
           return `
             <button class="card book-card" type="button" data-open-book="${escapeHtml(book.id)}">
@@ -140,13 +150,13 @@ function renderHome() {
                 </div>
               </div>
               <div class="chip-row">
-                <span class="chip">${book.sectionCount} 节</span>
+                ${structureChips}
                 <span class="chip">${book.wordCount} 词</span>
                 ${accentChips}
                 ${mistakeChip}
               </div>
               <div class="book-card-footer">
-                <span>${escapeHtml((book.sectionTitles || []).slice(0, 2).join(' · '))}${book.sectionCount > 2 ? ' …' : ''}</span>
+                <span>${escapeHtml(footerSummary)}</span>
                 <strong>进入选节 →</strong>
               </div>
             </button>
@@ -190,8 +200,14 @@ async function openBook(bookId) {
   try {
     const book = await loadBook(bookId);
     state.activeBook = book;
-    // Default select first section so user can start in one click
+    // Default select first section (typically Unit 1 Lesson 1 Core) so user can start in one click
     state.selectedSectionIds = new Set(book.sections.length ? [book.sections[0].id] : []);
+    state.collapsedUnits = new Set();
+    state.collapsedLessons = new Set();
+    const tree = buildSectionTree(book.sections || []);
+    if (tree && tree.length > 3) {
+      tree.slice(1).forEach((u) => state.collapsedUnits.add(u.name));
+    }
     state.view = 'book';
     render();
   } catch (err) {
@@ -199,6 +215,44 @@ async function openBook(bookId) {
     state.view = 'home';
     render();
   }
+}
+
+function isExpandedSection(sec) {
+  return /拓展|扩|ext/i.test(`${sec.category || ''} ${sec.id || ''}`);
+}
+
+function buildSectionTree(sections) {
+  if (!sections.some((s) => s.unit)) return null;
+  const units = [];
+  const unitMap = new Map();
+
+  for (const sec of sections) {
+    const unitName = sec.unit || '其他';
+    let unitNode = unitMap.get(unitName);
+    if (!unitNode) {
+      unitNode = { name: unitName, sections: [], lessons: [], lessonMap: new Map(), directSections: [] };
+      unitMap.set(unitName, unitNode);
+      units.push(unitNode);
+    }
+    unitNode.sections.push(sec);
+
+    if (sec.lesson) {
+      let lessonNode = unitNode.lessonMap.get(sec.lesson);
+      if (!lessonNode) {
+        lessonNode = {
+          key: `${unitName}::${sec.lesson}`,
+          name: sec.lesson,
+          sections: [],
+        };
+        unitNode.lessonMap.set(sec.lesson, lessonNode);
+        unitNode.lessons.push(lessonNode);
+      }
+      lessonNode.sections.push(sec);
+    } else {
+      unitNode.directSections.push(sec);
+    }
+  }
+  return units;
 }
 
 function getSelectedWords(book) {
@@ -245,28 +299,105 @@ function renderBookSetup() {
   const effectiveCount = s.limitCount > 0 ? Math.min(selectedWords.length, s.limitCount) : selectedWords.length;
   const estSec = estimateSessionSeconds(selectedWords, s);
   const bookMistakes = store.getMistakeList(book.id);
+  const tree = buildSectionTree(book.sections || []);
+  const hasCategories = (book.sections || []).some((sec) => sec.category);
 
-  const sectionsHtml = book.sections
-    .map((sec) => {
-      const checked = state.selectedSectionIds.has(sec.id);
-      const st = store.getSectionStat(book.id, sec.id);
-      const secMistakes = bookMistakes.filter((m) => m.sectionId === sec.id).length;
-      const statText = st
-        ? `已练 ${st.sessions} 次 · 最近正确率 ${st.lastAccuracy}%`
-        : '尚未听写';
+  const renderLeafItem = (sec, compact = false) => {
+    const checked = state.selectedSectionIds.has(sec.id);
+    const st = store.getSectionStat(book.id, sec.id);
+    const secMistakes = bookMistakes.filter((m) => m.sectionId === sec.id).length;
+    const statText = st ? `已练 ${st.sessions} 次 · 最近 ${st.lastAccuracy}%` : '尚未听写';
+    const isExt = isExpandedSection(sec);
+    const labelText = compact ? sec.category || sec.title : sec.title;
+    const catPill =
+      compact && sec.category
+        ? `<span class="chip ${isExt ? 'warm' : 'accent'}">${isExt ? '拓展' : '核心'}</span>`
+        : '';
 
-      return `
-        <label class="section-item ${checked ? 'selected' : ''}">
-          <input type="checkbox" data-sec-id="${escapeHtml(sec.id)}" ${checked ? 'checked' : ''} />
-          <div class="section-meta">
-            <strong>${escapeHtml(sec.title)}</strong>
-            <small>${sec.words.length} 词 · ${statText}</small>
+    return `
+      <label class="${compact ? 'tree-cat-item' : 'section-item'} ${checked ? 'selected' : ''}">
+        <input type="checkbox" data-sec-id="${escapeHtml(sec.id)}" ${checked ? 'checked' : ''} />
+        <div class="section-meta">
+          <strong class="cat-title-row">${catPill}<span>${escapeHtml(labelText)}</span></strong>
+          <small>${sec.words.length} 词 · ${statText}</small>
+        </div>
+        ${secMistakes > 0 ? `<span class="chip danger">错 ${secMistakes}</span>` : `<span class="chip">${sec.words.length} 词</span>`}
+      </label>
+    `;
+  };
+
+  let selectorHtml = '';
+  if (tree) {
+    selectorHtml = `<div class="tree-root">${tree
+      .map((unitNode) => {
+        const unitCollapsed = state.collapsedUnits.has(unitNode.name);
+        const unitTotalWords = unitNode.sections.reduce((acc, item) => acc + item.words.length, 0);
+        const unitSelectedCount = unitNode.sections.filter((item) => state.selectedSectionIds.has(item.id)).length;
+        const unitAllChecked = unitSelectedCount === unitNode.sections.length && unitNode.sections.length > 0;
+        const unitPartial = unitSelectedCount > 0 && !unitAllChecked;
+
+        const lessonsHtml = unitNode.lessons
+          .map((lessonNode) => {
+            const lessonCollapsed = state.collapsedLessons.has(lessonNode.key);
+            const lessonWords = lessonNode.sections.reduce((acc, item) => acc + item.words.length, 0);
+            const lessonSelectedCount = lessonNode.sections.filter((item) => state.selectedSectionIds.has(item.id)).length;
+            const lessonAllChecked = lessonSelectedCount === lessonNode.sections.length && lessonNode.sections.length > 0;
+            const lessonPartial = lessonSelectedCount > 0 && !lessonAllChecked;
+
+            return `
+              <div class="tree-lesson">
+                <div class="tree-lesson-head">
+                  <input
+                    type="checkbox"
+                    data-lesson-toggle="${escapeHtml(lessonNode.key)}"
+                    data-partial="${lessonPartial ? '1' : '0'}"
+                    ${lessonAllChecked ? 'checked' : ''}
+                    aria-label="选择 ${escapeHtml(unitNode.name)} ${escapeHtml(lessonNode.name)}"
+                  />
+                  <button class="tree-toggle-btn" type="button" data-collapse-lesson="${escapeHtml(lessonNode.key)}">
+                    <span class="tree-chevron">${lessonCollapsed ? '▸' : '▾'}</span>
+                    <strong class="tree-lesson-name">${escapeHtml(lessonNode.name)}</strong>
+                    <span class="tree-count">${lessonWords} 词</span>
+                  </button>
+                </div>
+                ${
+                  lessonCollapsed
+                    ? ''
+                    : `<div class="tree-cat-list">${lessonNode.sections.map((sec) => renderLeafItem(sec, true)).join('')}</div>`
+                }
+              </div>
+            `;
+          })
+          .join('');
+
+        const directHtml = unitNode.directSections.length
+          ? `<div class="tree-cat-list">${unitNode.directSections.map((sec) => renderLeafItem(sec, true)).join('')}</div>`
+          : '';
+
+        return `
+          <div class="tree-unit">
+            <div class="tree-unit-head">
+              <input
+                type="checkbox"
+                data-unit-toggle="${escapeHtml(unitNode.name)}"
+                data-partial="${unitPartial ? '1' : '0'}"
+                ${unitAllChecked ? 'checked' : ''}
+                aria-label="选择 ${escapeHtml(unitNode.name)} 全部内容"
+              />
+              <button class="tree-toggle-btn" type="button" data-collapse-unit="${escapeHtml(unitNode.name)}">
+                <span class="tree-chevron">${unitCollapsed ? '▸' : '▾'}</span>
+                <strong class="tree-unit-name">${escapeHtml(unitNode.name)}</strong>
+                <span class="tree-count">${unitNode.lessons.length ? `${unitNode.lessons.length} 课 · ` : ''}${unitTotalWords} 词</span>
+              </button>
+            </div>
+            ${unitCollapsed ? '' : `<div class="tree-unit-body">${lessonsHtml}${directHtml}</div>`}
           </div>
-          ${secMistakes > 0 ? `<span class="chip danger">错 ${secMistakes}</span>` : `<span class="chip">${sec.words.length} 词</span>`}
-        </label>
-      `;
-    })
-    .join('');
+        `;
+      })
+      .join('')}</div>`;
+  } else {
+    selectorHtml = `<div class="section-list">${book.sections.map((sec) => renderLeafItem(sec, false)).join('')}</div>`;
+  }
 
   const dynamicPreview = `短词约 ${(computeWritingPauseMs('core', s) / 1000).toFixed(1)}s · 长词约 ${(
     computeWritingPauseMs('electromagnetism', s) / 1000
@@ -284,13 +415,14 @@ function renderBookSetup() {
     <div class="setup-grid">
       <section class="card panel">
         <div class="panel-header">
-          <h2 class="panel-title">1. 选择听写小节</h2>
+          <h2 class="panel-title">1. ${tree ? '按单元 / 课次选词' : '选择听写小节'}</h2>
           <div class="text-actions">
+            ${hasCategories ? '<button class="text-btn" type="button" id="selectCoreOnlyBtn">只选核心</button>' : ''}
             <button class="text-btn" type="button" id="selectAllSecBtn">全选</button>
             <button class="text-btn" type="button" id="clearSecBtn">清空</button>
           </div>
         </div>
-        <div class="section-list">${sectionsHtml}</div>
+        ${selectorHtml}
       </section>
 
       <section class="card panel">
@@ -425,6 +557,13 @@ function renderBookSetup() {
     render();
   });
 
+  document.getElementById('selectCoreOnlyBtn')?.addEventListener('click', () => {
+    state.selectedSectionIds = new Set(
+      book.sections.filter((sec) => !isExpandedSection(sec)).map((sec) => sec.id)
+    );
+    renderBookSetup();
+  });
+
   document.getElementById('selectAllSecBtn')?.addEventListener('click', () => {
     state.selectedSectionIds = new Set(book.sections.map((sec) => sec.id));
     renderBookSetup();
@@ -432,6 +571,53 @@ function renderBookSetup() {
   document.getElementById('clearSecBtn')?.addEventListener('click', () => {
     state.selectedSectionIds = new Set();
     renderBookSetup();
+  });
+
+  // Apply indeterminate visual state to partial unit/lesson checkboxes
+  appRoot.querySelectorAll('[data-partial="1"]').forEach((cb) => {
+    cb.indeterminate = true;
+  });
+
+  appRoot.querySelectorAll('[data-unit-toggle]').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      const unitName = cb.dataset.unitToggle;
+      const unitSections = book.sections.filter((sec) => (sec.unit || '其他') === unitName);
+      for (const sec of unitSections) {
+        if (cb.checked) state.selectedSectionIds.add(sec.id);
+        else state.selectedSectionIds.delete(sec.id);
+      }
+      renderBookSetup();
+    });
+  });
+
+  appRoot.querySelectorAll('[data-lesson-toggle]').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      const key = cb.dataset.lessonToggle;
+      const lessonSections = book.sections.filter((sec) => `${sec.unit || '其他'}::${sec.lesson || ''}` === key);
+      for (const sec of lessonSections) {
+        if (cb.checked) state.selectedSectionIds.add(sec.id);
+        else state.selectedSectionIds.delete(sec.id);
+      }
+      renderBookSetup();
+    });
+  });
+
+  appRoot.querySelectorAll('[data-collapse-unit]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const u = btn.dataset.collapseUnit;
+      if (state.collapsedUnits.has(u)) state.collapsedUnits.delete(u);
+      else state.collapsedUnits.add(u);
+      renderBookSetup();
+    });
+  });
+
+  appRoot.querySelectorAll('[data-collapse-lesson]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.collapseLesson;
+      if (state.collapsedLessons.has(k)) state.collapsedLessons.delete(k);
+      else state.collapsedLessons.add(k);
+      renderBookSetup();
+    });
   });
 
   appRoot.querySelectorAll('[data-sec-id]').forEach((cb) => {
