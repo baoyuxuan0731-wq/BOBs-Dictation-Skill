@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, STORAGE_KEYS } from './config.js';
+import { DEFAULT_SETTINGS, STORAGE_KEYS, makeLexId, resolveLexId } from './config.js';
 import {
   evaluateWordReview,
   getLocalDayKey,
@@ -25,92 +25,178 @@ function writeJson(key, value) {
   }
 }
 
-function buildWordMeta(bookId, bookTitle, item) {
-  const id = item.wordId || item.id;
+// Runtime registry of loaded books' canonical lexIds (enables instant cross-book mastery sync on new books)
+const bookLexRegistry = new Map(); // bookId -> { title, lexIds: Set<string> }
+
+function buildWordMeta(bookId, bookTitle, item, prevMeta = null) {
+  const id = item.wordId || item.id || prevMeta?.id || '';
+  const word = item.word || prevMeta?.word || '';
+  const ttsText = item.tts_text || prevMeta?.tts_text || word;
+  const lexId = item.lexId || prevMeta?.lexId || makeLexId(word, ttsText);
   return {
-    bookId,
-    bookTitle: bookTitle || item.bookTitle || bookId,
-    sectionId: item.sectionId || '',
-    sectionTitle: item.sectionTitle || '',
+    lexId,
+    bookId: bookId || item.bookId || prevMeta?.bookId || '',
+    bookTitle: bookTitle || item.bookTitle || prevMeta?.bookTitle || bookId || '',
+    sectionId: item.sectionId || prevMeta?.sectionId || '',
+    sectionTitle: item.sectionTitle || prevMeta?.sectionTitle || '',
     id,
     wordId: id,
-    word: item.word || '',
-    tts_text: item.tts_text || item.word || '',
-    phonetic_us: item.phonetic_us || '',
-    phonetic_uk: item.phonetic_uk || '',
-    pos: item.pos || '',
-    meaning: item.meaning || '',
-    note: item.note || '',
-    audio: item.audio || {},
+    word,
+    tts_text: ttsText,
+    phonetic_us: item.phonetic_us || prevMeta?.phonetic_us || '',
+    phonetic_uk: item.phonetic_uk || prevMeta?.phonetic_uk || '',
+    pos: item.pos || prevMeta?.pos || '',
+    meaning: item.meaning || prevMeta?.meaning || '',
+    note: item.note || prevMeta?.note || '',
+    audio: item.audio && Object.keys(item.audio).length ? item.audio : (prevMeta?.audio || {}),
   };
 }
 
-let migratedLegacy = false;
+function mergeBookAppearance(prevBooks, bookId, bookTitle, item) {
+  const books = { ...(prevBooks || {}) };
+  if (bookId && !['smart_review', 'memory_drill', 'default'].includes(bookId)) {
+    books[bookId] = {
+      bookId,
+      bookTitle: bookTitle || item.bookTitle || books[bookId]?.bookTitle || bookId,
+      sectionId: item.sectionId || books[bookId]?.sectionId || '',
+      sectionTitle: item.sectionTitle || books[bookId]?.sectionTitle || '',
+      wordId: item.wordId || item.id || books[bookId]?.wordId || '',
+    };
+  }
+  return books;
+}
+
+function recordBelongsToBook(rec, bookId) {
+  if (!bookId || bookId === 'all') return true;
+  if (rec.books?.[bookId]) return true;
+  if (rec.meta?.bookId === bookId) return true;
+  const reg = bookLexRegistry.get(bookId);
+  if (reg && reg.lexIds.has(rec.lexId)) return true;
+  return false;
+}
+
+let migratedAll = false;
+
+function mergeRecordIntoLexMap(lexMap, lexId, candidate) {
+  const prev = lexMap[lexId];
+  if (!prev) {
+    lexMap[lexId] = { ...candidate, lexId };
+    return;
+  }
+  const useCandidate = (candidate.lastReviewAt || 0) >= (prev.lastReviewAt || 0);
+  const newer = useCandidate ? candidate : prev;
+  const older = useCandidate ? prev : candidate;
+  lexMap[lexId] = {
+    ...newer,
+    lexId,
+    reps: Math.max(prev.reps || 0, candidate.reps || 0),
+    lapses: Math.max(prev.lapses || 0, candidate.lapses || 0),
+    books: { ...(older.books || {}), ...(newer.books || {}) },
+    meta: { ...(older.meta || {}), ...(newer.meta || {}), lexId },
+  };
+}
 
 function ensureMigrated() {
-  if (migratedLegacy) return;
-  migratedLegacy = true;
+  if (migratedAll) return;
+  migratedAll = true;
 
-  const legacy = readJson(STORAGE_KEYS.mistakes, null);
-  if (!legacy || typeof legacy !== 'object') return;
-
-  const memory = readJson(STORAGE_KEYS.memory, {});
+  const lexMap = readJson(STORAGE_KEYS.memory, {});
   let changed = false;
 
-  for (const [bookId, words] of Object.entries(legacy)) {
-    if (!words || typeof words !== 'object') continue;
-    if (!memory[bookId]) memory[bookId] = {};
-    for (const [wordId, entry] of Object.entries(words)) {
-      if (!entry || memory[bookId][wordId]) continue;
-      const wrongCount = Math.max(1, Number(entry.wrongCount) || 1);
-      const ts = entry.lastWrongAt || Date.now();
-      memory[bookId][wordId] = {
-        tier: 'red',
-        yellowStep: 0,
-        difficulty: Number(Math.min(9.5, 6.0 + wrongCount * 0.45).toFixed(2)),
-        stability: 0.5,
-        reps: wrongCount,
-        lapses: wrongCount,
-        streak: 0,
-        lastGrade: 'again',
-        lastReviewAt: ts,
-        nextDueAt: ts,
-        lastPromotedDay: '',
-        meta: buildWordMeta(bookId, entry.bookTitle || bookId, { ...entry, id: wordId }),
-      };
-      changed = true;
+  // 1. Migrate v2 book-scoped memory -> v3 global lexId memory
+  const v2 = readJson(STORAGE_KEYS.memoryV2, null);
+  if (v2 && typeof v2 === 'object') {
+    for (const [bookId, words] of Object.entries(v2)) {
+      if (!words || typeof words !== 'object') continue;
+      for (const [wordId, rec] of Object.entries(words)) {
+        if (!rec || !rec.tier) continue;
+        const metaItem = rec.meta || { id: wordId, word: wordId };
+        const lexId = resolveLexId(metaItem);
+        const books = mergeBookAppearance({}, bookId, metaItem.bookTitle || bookId, { ...metaItem, id: wordId });
+        const normalized = {
+          ...rec,
+          lexId,
+          books,
+          meta: buildWordMeta(bookId, metaItem.bookTitle || bookId, { ...metaItem, id: wordId, lexId }),
+        };
+        if (!lexMap[lexId] || (normalized.lastReviewAt || 0) > (lexMap[lexId].lastReviewAt || 0) || !lexMap[lexId].books?.[bookId]) {
+          mergeRecordIntoLexMap(lexMap, lexId, normalized);
+          changed = true;
+        }
+      }
+    }
+  }
+
+  // 2. Migrate v1 legacy mistakes -> v3 red tier if missing
+  const legacy = readJson(STORAGE_KEYS.mistakes, null);
+  if (legacy && typeof legacy === 'object') {
+    for (const [bookId, words] of Object.entries(legacy)) {
+      if (!words || typeof words !== 'object') continue;
+      for (const [wordId, entry] of Object.entries(words)) {
+        if (!entry) continue;
+        const lexId = resolveLexId(entry);
+        if (lexMap[lexId]) {
+          if (!lexMap[lexId].books?.[bookId]) {
+            lexMap[lexId].books = mergeBookAppearance(lexMap[lexId].books, bookId, entry.bookTitle || bookId, { ...entry, id: wordId });
+            changed = true;
+          }
+          continue;
+        }
+        const wrongCount = Math.max(1, Number(entry.wrongCount) || 1);
+        const ts = entry.lastWrongAt || Date.now();
+        lexMap[lexId] = {
+          lexId,
+          tier: 'red',
+          yellowStep: 0,
+          difficulty: Number(Math.min(9.5, 6.0 + wrongCount * 0.45).toFixed(2)),
+          stability: 0.5,
+          reps: wrongCount,
+          lapses: wrongCount,
+          streak: 0,
+          lastGrade: 'again',
+          lastReviewAt: ts,
+          nextDueAt: ts,
+          lastPromotedDay: '',
+          books: mergeBookAppearance({}, bookId, entry.bookTitle || bookId, { ...entry, id: wordId }),
+          meta: buildWordMeta(bookId, entry.bookTitle || bookId, { ...entry, id: wordId, lexId }),
+        };
+        changed = true;
+      }
     }
   }
 
   if (changed) {
-    writeJson(STORAGE_KEYS.memory, memory);
+    writeJson(STORAGE_KEYS.memory, lexMap);
   }
 }
 
-function countTiersInMemory(memory, bookId = null) {
+function countTiersInLexMemory(lexMap, bookId = null) {
   const counts = { red: 0, yellow: 0, green: 0, blue: 0 };
-  const bookIds = bookId ? [bookId] : Object.keys(memory || {});
-  for (const bid of bookIds) {
-    for (const rec of Object.values(memory?.[bid] || {})) {
-      if (rec && counts[rec.tier] !== undefined) {
-        counts[rec.tier] += 1;
-      }
-    }
+  for (const rec of Object.values(lexMap || {})) {
+    if (!rec || counts[rec.tier] === undefined) continue;
+    if (bookId && bookId !== 'all' && !recordBelongsToBook(rec, bookId)) continue;
+    counts[rec.tier] += 1;
   }
   return counts;
 }
 
-function recordTodayTierSnapshot(memory, now = Date.now()) {
+function recordTodayTierSnapshot(lexMap, now = Date.now()) {
   const history = readJson(STORAGE_KEYS.history, {});
   const dayKey = getLocalDayKey(now);
   const prevDay = history[dayKey] || { reviewed: 0, right: 0, promoted: 0 };
-  const byBook = {};
-  for (const bid of Object.keys(memory || {})) {
-    byBook[bid] = countTiersInMemory(memory, bid);
+
+  const knownBookIds = new Set(bookLexRegistry.keys());
+  for (const rec of Object.values(lexMap || {})) {
+    for (const bid of Object.keys(rec?.books || {})) knownBookIds.add(bid);
   }
+  const byBook = {};
+  for (const bid of knownBookIds) {
+    byBook[bid] = countTiersInLexMemory(lexMap, bid);
+  }
+
   history[dayKey] = {
     ...prevDay,
-    tiers: countTiersInMemory(memory),
+    tiers: countTiersInLexMemory(lexMap),
     byBook,
   };
   const keys = Object.keys(history).sort();
@@ -118,22 +204,6 @@ function recordTodayTierSnapshot(memory, now = Date.now()) {
     delete history[keys.shift()];
   }
   writeJson(STORAGE_KEYS.history, history);
-}
-
-function syncLegacyMistakesShadow(memory) {
-  const shadow = {};
-  for (const [bookId, words] of Object.entries(memory || {})) {
-    for (const [wordId, rec] of Object.entries(words || {})) {
-      if (!rec || rec.tier !== 'red' || !rec.meta) continue;
-      if (!shadow[bookId]) shadow[bookId] = {};
-      shadow[bookId][wordId] = {
-        ...rec.meta,
-        wrongCount: Math.max(1, rec.lapses || 1),
-        lastWrongAt: rec.lastReviewAt || Date.now(),
-      };
-    }
-  }
-  writeJson(STORAGE_KEYS.mistakes, shadow);
 }
 
 export const store = {
@@ -158,8 +228,23 @@ export const store = {
     localStorage.setItem(STORAGE_KEYS.theme, theme);
   },
 
+  /**
+   * Register a loaded book's full set of lexIds so cross-book mastery bars & filters
+   * immediately recognize words mastered in other books.
+   */
+  registerBookLexicon(book) {
+    if (!book?.id) return;
+    const lexIds = new Set();
+    for (const sec of book.sections || []) {
+      for (const w of sec.words || []) {
+        lexIds.add(resolveLexId(w));
+      }
+    }
+    bookLexRegistry.set(book.id, { title: book.title || book.id, lexIds });
+  },
+
   // ==========================================
-  // FSRS 5-Color Word Memory Store
+  // Global Lexicon (lexId) 5-Color Memory Store
   // ==========================================
 
   getAllMemory() {
@@ -167,52 +252,65 @@ export const store = {
     return readJson(STORAGE_KEYS.memory, {});
   },
 
-  saveAllMemory(memory) {
-    writeJson(STORAGE_KEYS.memory, memory);
-    syncLegacyMistakesShadow(memory);
+  saveAllMemory(lexMap) {
+    writeJson(STORAGE_KEYS.memory, lexMap);
   },
 
-  getWordMemory(bookId, wordId) {
+  getWordMemoryByLexId(lexId) {
+    if (!lexId) return null;
     const all = this.getAllMemory();
-    return all[bookId]?.[wordId] || null;
+    return all[lexId] || null;
+  },
+
+  getWordMemory(bookId, wordId, lexId = null) {
+    if (lexId) return this.getWordMemoryByLexId(lexId);
+    const all = this.getAllMemory();
+    if (all[wordId]) return all[wordId];
+    for (const rec of Object.values(all)) {
+      if (rec?.books?.[bookId]?.wordId === wordId) return rec;
+    }
+    return null;
   },
 
   getMemoryList({ bookId = null, tier = 'all', leechOnly = false, dueOnly = false, now = Date.now() } = {}) {
     const all = this.getAllMemory();
     const list = [];
-    const bookIds = bookId && bookId !== 'all' ? [bookId] : Object.keys(all);
 
-    for (const bid of bookIds) {
-      const map = all[bid] || {};
-      for (const [wid, rec] of Object.entries(map)) {
-        if (!rec || !rec.tier) continue;
-        if (tier && tier !== 'all' && rec.tier !== tier) continue;
-        if (leechOnly && !isLeech(rec)) continue;
-        if (dueOnly && !isWordDue(rec, now)) continue;
-        list.push({
-          ...rec,
-          bookId: bid,
-          wordId: wid,
-          meta: rec.meta || { bookId: bid, bookTitle: bid, id: wid, wordId: wid, word: wid },
-        });
-      }
+    for (const [lexId, rec] of Object.entries(all)) {
+      if (!rec || !rec.tier) continue;
+      if (bookId && bookId !== 'all' && !recordBelongsToBook(rec, bookId)) continue;
+      if (tier && tier !== 'all' && rec.tier !== tier) continue;
+      if (leechOnly && !isLeech(rec)) continue;
+      if (dueOnly && !isWordDue(rec, now)) continue;
+      const primaryBook = (bookId && bookId !== 'all' && rec.books?.[bookId]) || Object.values(rec.books || {})[0] || null;
+      list.push({
+        ...rec,
+        lexId,
+        bookId: primaryBook?.bookId || rec.meta?.bookId || '',
+        wordId: primaryBook?.wordId || rec.meta?.id || lexId,
+        meta: rec.meta || { lexId, id: lexId, word: lexId },
+      });
     }
     return list;
   },
 
   getSummary({ bookId = null, totalWords = null, now = Date.now() } = {}) {
-    const list = this.getMemoryList({ bookId });
+    const list = this.getMemoryList({ bookId, now });
     return summarizeRecords(list, { totalWords, now });
   },
 
-  getSectionSummary(bookId, wordIds, now = Date.now()) {
+  /**
+   * Summarize an exact list of word lexIds (deduplicated) against the global memory store.
+   * Works identically across all books—words mastered in Book A immediately light up in Book B!
+   */
+  getLexIdsSummary(lexIds, now = Date.now()) {
     const all = this.getAllMemory();
-    const bookMap = all[bookId] || {};
+    const uniqueIds = Array.from(new Set(lexIds || []));
     const matched = [];
-    for (const wid of wordIds || []) {
-      if (bookMap[wid]) matched.push(bookMap[wid]);
+    for (const lid of uniqueIds) {
+      if (all[lid]) matched.push(all[lid]);
     }
-    return summarizeRecords(matched, { totalWords: (wordIds || []).length, now });
+    return summarizeRecords(matched, { totalWords: uniqueIds.length, now });
   },
 
   getDueCount(bookId = null, now = Date.now()) {
@@ -221,7 +319,7 @@ export const store = {
 
   /**
    * Commit a batch of dictation word evaluations in a single atomic storage write.
-   * entries: [{ key, bookId, bookTitle, item, grade, baseSnapshot }]
+   * entries: [{ key, lexId, bookId, bookTitle, item, grade, baseSnapshot }]
    */
   commitSessionBatch(entries, { now = Date.now(), recordHistory = true } = {}) {
     const memory = this.getAllMemory();
@@ -243,17 +341,17 @@ export const store = {
 
     for (const entry of entries) {
       const { key, bookId, bookTitle, item, grade, baseSnapshot } = entry;
-      const wordId = item.wordId || item.id;
-      if (!bookId || !wordId) continue;
+      const lexId = entry.lexId || resolveLexId(item);
+      if (!lexId) continue;
 
-      const prev = baseSnapshot !== undefined ? baseSnapshot : (memory[bookId]?.[wordId] || null);
+      const prev = baseSnapshot !== undefined ? baseSnapshot : (memory[lexId] || null);
       const { next, transition } = evaluateWordReview(prev, grade, now);
-      next.meta = buildWordMeta(bookId, bookTitle, item);
+      next.lexId = lexId;
+      next.books = mergeBookAppearance(prev?.books || memory[lexId]?.books, bookId, bookTitle, item);
+      next.meta = buildWordMeta(bookId, bookTitle, { ...item, lexId }, prev?.meta || memory[lexId]?.meta);
 
-      if (!memory[bookId]) memory[bookId] = {};
-      memory[bookId][wordId] = next;
-
-      resultsByKey.set(key, { record: next, transition });
+      memory[lexId] = next;
+      resultsByKey.set(key || lexId, { record: next, transition });
 
       if (grade === 'again') {
         counters.wrong += 1;
@@ -290,7 +388,6 @@ export const store = {
         right: prevDay.right + counters.right,
         promoted: prevDay.promoted + promotedCount,
       };
-      // Keep last 90 days cleanly
       const keys = Object.keys(history).sort();
       while (keys.length > 90) {
         delete history[keys.shift()];
@@ -302,39 +399,39 @@ export const store = {
   },
 
   /**
-   * Re-evaluate a single word from its pre-commit snapshot (used when user adjusts a grade after committing).
+   * Re-evaluate a single word from its pre-commit snapshot (post-commit grade correction).
    */
   regradeWordFromSnapshot(bookId, bookTitle, item, grade, baseSnapshot, now = Date.now()) {
     const memory = this.getAllMemory();
-    const wordId = item.wordId || item.id;
+    const lexId = resolveLexId(item);
     const { next, transition } = evaluateWordReview(baseSnapshot, grade, now);
-    next.meta = buildWordMeta(bookId, bookTitle, item);
-    if (!memory[bookId]) memory[bookId] = {};
-    memory[bookId][wordId] = next;
+    next.lexId = lexId;
+    next.books = mergeBookAppearance(baseSnapshot?.books || memory[lexId]?.books, bookId, bookTitle, item);
+    next.meta = buildWordMeta(bookId, bookTitle, { ...item, lexId }, baseSnapshot?.meta || memory[lexId]?.meta);
+    memory[lexId] = next;
     this.saveAllMemory(memory);
     recordTodayTierSnapshot(memory, now);
     return { record: next, transition };
   },
 
-  demoteWordToRed(bookId, wordId, now = Date.now()) {
+  demoteWordToRed(lexId, now = Date.now()) {
     const memory = this.getAllMemory();
-    const prev = memory[bookId]?.[wordId];
+    const prev = memory[lexId];
     if (!prev) return null;
     const { next } = evaluateWordReview(prev, 'again', now);
+    next.lexId = lexId;
+    next.books = prev.books || {};
     next.meta = prev.meta;
-    memory[bookId][wordId] = next;
+    memory[lexId] = next;
     this.saveAllMemory(memory);
     recordTodayTierSnapshot(memory, now);
     return next;
   },
 
-  resetWordMemory(bookId, wordId) {
+  resetWordMemory(lexId) {
     const memory = this.getAllMemory();
-    if (memory[bookId]?.[wordId]) {
-      delete memory[bookId][wordId];
-      if (Object.keys(memory[bookId]).length === 0) {
-        delete memory[bookId];
-      }
+    if (memory[lexId]) {
+      delete memory[lexId];
       this.saveAllMemory(memory);
       recordTodayTierSnapshot(memory, Date.now());
     }
@@ -350,7 +447,7 @@ export const store = {
   },
 
   // ==========================================
-  // Backward-compatible Mistake helpers (backed by Red tier)
+  // Mistake helpers (backed by global Red tier)
   // ==========================================
 
   getMistakeList(bookId = null) {
@@ -358,6 +455,7 @@ export const store = {
     reds.sort((a, b) => (b.lastReviewAt || 0) - (a.lastReviewAt || 0));
     return reds.map((rec) => ({
       ...rec.meta,
+      lexId: rec.lexId,
       bookId: rec.bookId,
       wordId: rec.wordId,
       id: rec.wordId,
@@ -369,19 +467,6 @@ export const store = {
 
   getMistakeCount(bookId = null) {
     return this.getMemoryList({ bookId, tier: 'red' }).length;
-  },
-
-  isMistake(bookId, wordId) {
-    return this.getWordMemory(bookId, wordId)?.tier === 'red';
-  },
-
-  markWrong(bookId, bookTitle, item) {
-    const prev = this.getWordMemory(bookId, item.wordId || item.id);
-    return this.regradeWordFromSnapshot(bookId, bookTitle, item, 'again', prev, Date.now());
-  },
-
-  unmarkWrong(bookId, wordId) {
-    this.resetWordMemory(bookId, wordId);
   },
 
   // ==========================================
@@ -426,34 +511,19 @@ export const store = {
   },
 
   // ==========================================
-  // Backup Export / Import (v1 & v2 compatible)
+  // Backup Export / Import (v1, v2 & v3 compatible)
   // ==========================================
 
   exportBackupJson() {
-    const memory = this.getAllMemory();
-    const mistakesShadow = {};
-    for (const [bid, words] of Object.entries(memory)) {
-      for (const [wid, rec] of Object.entries(words || {})) {
-        if (rec?.tier === 'red' && rec.meta) {
-          if (!mistakesShadow[bid]) mistakesShadow[bid] = {};
-          mistakesShadow[bid][wid] = {
-            ...rec.meta,
-            wrongCount: Math.max(1, rec.lapses || 1),
-            lastWrongAt: rec.lastReviewAt || Date.now(),
-          };
-        }
-      }
-    }
-
+    const lexMemory = this.getAllMemory();
     return JSON.stringify(
       {
         app: 'BOBs-Dictation-Skill',
-        schemaVersion: 2,
+        schemaVersion: 3,
         exportedAt: new Date().toISOString(),
         settings: this.getSettings(),
-        memory,
+        lexMemory,
         history: readJson(STORAGE_KEYS.history, {}),
-        mistakes: mistakesShadow,
         stats: this.getStats(),
       },
       null,
@@ -470,58 +540,68 @@ export const store = {
       this.saveSettings(parsed.settings);
     }
 
-    const memory = this.getAllMemory();
+    const lexMap = this.getAllMemory();
     let memChanged = false;
 
-    if (parsed.memory && typeof parsed.memory === 'object') {
+    if (parsed.lexMemory && typeof parsed.lexMemory === 'object') {
+      // Schema v3: global lexId map
+      for (const [lexId, rec] of Object.entries(parsed.lexMemory)) {
+        if (!rec || !rec.tier) continue;
+        mergeRecordIntoLexMap(lexMap, lexId, rec);
+        memChanged = true;
+      }
+    } else if (parsed.memory && typeof parsed.memory === 'object') {
+      // Schema v2: book-scoped map -> merge into global lexId map
       for (const [bid, words] of Object.entries(parsed.memory)) {
         if (!words || typeof words !== 'object') continue;
-        if (!memory[bid]) memory[bid] = {};
         for (const [wid, rec] of Object.entries(words)) {
           if (!rec || !rec.tier) continue;
-          const prev = memory[bid][wid];
-          if (!prev || (rec.lastReviewAt || 0) >= (prev.lastReviewAt || 0)) {
-            memory[bid][wid] = {
-              ...rec,
-              reps: Math.max(prev?.reps || 0, rec.reps || 0),
-              lapses: Math.max(prev?.lapses || 0, rec.lapses || 0),
-            };
-            memChanged = true;
-          }
+          const metaItem = rec.meta || { id: wid, word: wid };
+          const lexId = resolveLexId(metaItem);
+          const candidate = {
+            ...rec,
+            lexId,
+            books: mergeBookAppearance(rec.books, bid, metaItem.bookTitle || bid, { ...metaItem, id: wid }),
+            meta: buildWordMeta(bid, metaItem.bookTitle || bid, { ...metaItem, id: wid, lexId }),
+          };
+          mergeRecordIntoLexMap(lexMap, lexId, candidate);
+          memChanged = true;
         }
       }
     } else if (parsed.mistakes && typeof parsed.mistakes === 'object') {
-      // Legacy v1 backup import -> merge into red tier if not already tracked more recently
+      // Schema v1: legacy mistakes -> merge as Red into global lexId map
       for (const [bid, words] of Object.entries(parsed.mistakes)) {
         if (!words || typeof words !== 'object') continue;
-        if (!memory[bid]) memory[bid] = {};
         for (const [wid, entry] of Object.entries(words)) {
-          const prev = memory[bid][wid];
+          if (!entry) continue;
+          const lexId = resolveLexId(entry);
           const ts = entry.lastWrongAt || Date.now();
-          if (!prev || ts >= (prev.lastReviewAt || 0)) {
-            const wrongCount = Math.max(prev?.lapses || 0, entry.wrongCount || 1);
-            memory[bid][wid] = {
-              tier: 'red',
-              yellowStep: 0,
-              difficulty: Number(Math.min(9.5, 6.0 + wrongCount * 0.45).toFixed(2)),
-              stability: 0.5,
-              reps: Math.max(prev?.reps || 0, wrongCount),
-              lapses: wrongCount,
-              streak: 0,
-              lastGrade: 'again',
-              lastReviewAt: ts,
-              nextDueAt: ts,
-              lastPromotedDay: '',
-              meta: buildWordMeta(bid, entry.bookTitle || bid, { ...entry, id: wid }),
-            };
-            memChanged = true;
-          }
+          const wrongCount = Math.max(1, entry.wrongCount || 1);
+          const candidate = {
+            lexId,
+            tier: 'red',
+            yellowStep: 0,
+            difficulty: Number(Math.min(9.5, 6.0 + wrongCount * 0.45).toFixed(2)),
+            stability: 0.5,
+            reps: wrongCount,
+            lapses: wrongCount,
+            streak: 0,
+            lastGrade: 'again',
+            lastReviewAt: ts,
+            nextDueAt: ts,
+            lastPromotedDay: '',
+            books: mergeBookAppearance({}, bid, entry.bookTitle || bid, { ...entry, id: wid }),
+            meta: buildWordMeta(bid, entry.bookTitle || bid, { ...entry, id: wid, lexId }),
+          };
+          mergeRecordIntoLexMap(lexMap, lexId, candidate);
+          memChanged = true;
         }
       }
     }
 
     if (memChanged) {
-      this.saveAllMemory(memory);
+      this.saveAllMemory(lexMap);
+      recordTodayTierSnapshot(lexMap, Date.now());
     }
 
     if (parsed.history && typeof parsed.history === 'object') {
@@ -560,10 +640,11 @@ export const store = {
 
   clearAll() {
     localStorage.removeItem(STORAGE_KEYS.mistakes);
+    localStorage.removeItem(STORAGE_KEYS.memoryV2);
     localStorage.removeItem(STORAGE_KEYS.memory);
     localStorage.removeItem(STORAGE_KEYS.history);
     localStorage.removeItem(STORAGE_KEYS.stats);
     localStorage.removeItem(STORAGE_KEYS.settings);
-    migratedLegacy = false;
+    migratedAll = false;
   },
 };

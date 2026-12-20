@@ -12,6 +12,8 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Tuple
 
+from lexicon import AUDIO_POOL_DIR, DATA_DIR, audio_pool_rel_path, make_lex_id
+
 try:
     import edge_tts
 except ImportError:
@@ -83,7 +85,7 @@ async def process_book(
 ) -> Tuple[int, int]:
     book_file = book_dir / "book.json"
     data = json.loads(book_file.read_text(encoding="utf-8"))
-    cache_file = book_dir / "audio" / ".cache.json"
+    cache_file = AUDIO_POOL_DIR / ".cache.json"
     cache: Dict[str, str] = {}
     if cache_file.exists():
         try:
@@ -92,41 +94,50 @@ async def process_book(
             cache = {}
 
     tasks = []
+    queued_keys = set()
     skipped = 0
     book_modified = False
 
     for sec in data.get("sections", []):
         for item in sec.get("words", []):
-            wid = item["id"]
             speak_text = (item.get("tts_text") or "").strip() or clean_tts_text(item["word"])
+            lex_id = (item.get("lexId") or "").strip() or make_lex_id(item["word"], speak_text)
+            if item.get("lexId") != lex_id:
+                item["lexId"] = lex_id
+                book_modified = True
             if "audio" not in item or not isinstance(item["audio"], dict):
                 item["audio"] = {}
                 book_modified = True
 
             for accent in accents:
                 voice = voices[accent]
-                rel_path = f"audio/{accent}/{wid}.mp3"
-                dest = book_dir / rel_path
-                cache_key = f"{accent}:{wid}"
+                rel_path = audio_pool_rel_path(accent, lex_id)
+                dest = DATA_DIR / rel_path
+                cache_key = f"{accent}:{lex_id}"
                 digest = make_hash(voice, rate, speak_text)
 
                 if item["audio"].get(accent) != rel_path:
                     item["audio"][accent] = rel_path
                     book_modified = True
 
+                if cache_key in queued_keys:
+                    skipped += 1
+                    continue
+
                 if not force and dest.exists() and dest.stat().st_size > 200 and cache.get(cache_key) == digest:
                     skipped += 1
                     continue
 
+                queued_keys.add(cache_key)
                 tasks.append((cache_key, digest, speak_text, voice, dest))
 
     if dry_run:
-        print(f"[DRY-RUN] {book_dir.name}: would generate {len(tasks)} file(s), skip {skipped} up-to-date.")
+        print(f"[DRY-RUN] {book_dir.name}: would generate {len(tasks)} file(s), skip {skipped} up-to-date (shared audio_pool).")
         return len(tasks), skipped
 
     sem = asyncio.Semaphore(max(1, concurrency))
     if tasks:
-        print(f"[TTS] {book_dir.name}: generating {len(tasks)} audio file(s) (skipping {skipped})...")
+        print(f"[TTS] {book_dir.name}: generating {len(tasks)} audio file(s) into data/audio_pool (reusing/skipping {skipped})...")
         coros = [synth_one(sem, text, voice, rate, dest) for (_k, _d, text, voice, dest) in tasks]
         await asyncio.gather(*coros)
         for cache_key, digest, _text, _voice, _dest in tasks:
@@ -135,7 +146,7 @@ async def process_book(
         cache_file.parent.mkdir(parents=True, exist_ok=True)
         cache_file.write_text(json.dumps(cache, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     else:
-        print(f"[TTS] {book_dir.name}: all {skipped} audio file(s) already up-to-date.")
+        print(f"[TTS] {book_dir.name}: all {skipped} audio file(s) already up-to-date in data/audio_pool.")
 
     if book_modified:
         book_file.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

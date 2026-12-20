@@ -463,7 +463,7 @@ export function buildSmartReviewQueue(records, { targetCount = 50, cramMode = fa
   } else {
     const N = Math.max(1, Number(targetCount) || 50);
     const taken = new Set();
-    const keyOf = (r) => `${r.meta?.bookId || ''}::${r.meta?.id || ''}`;
+    const keyOf = (r) => r.lexId || r.meta?.lexId || `${r.meta?.bookId || ''}::${r.meta?.id || ''}`;
 
     const takeFrom = (arr, limit, isCram = false) => {
       let count = 0;

@@ -3,7 +3,8 @@ export const STORAGE_KEYS = {
   mistakes: 'bobs_dictation_v1_mistakes',
   stats: 'bobs_dictation_v1_stats',
   theme: 'bobs_dictation_v1_theme',
-  memory: 'bobs_dictation_v2_memory',
+  memoryV2: 'bobs_dictation_v2_memory',
+  memory: 'bobs_dictation_v3_lex_memory',
   history: 'bobs_dictation_v2_history',
 };
 
@@ -68,6 +69,43 @@ export async function resolveDataBase() {
     }
   }
   throw new Error('找不到词库索引 data/index.json，请先运行 python scripts/build_index.py 或检查部署路径。');
+}
+
+/**
+ * Canonical cross-book word ID (matches scripts/lexicon.py:make_lex_id).
+ */
+export function makeLexId(word, ttsText = '') {
+  let raw = String(ttsText || '').trim() || String(word || '').trim();
+  if (raw.includes('/')) {
+    const first = raw.split('/').map((s) => s.trim()).find(Boolean);
+    if (first) raw = first;
+  }
+  raw = raw
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/[’‘]/g, "'")
+    .replace(/[‐–—]/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+  let slug = raw.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  if (!slug) {
+    let hash = 0;
+    const src = String(word || ttsText || 'word');
+    for (let i = 0; i < src.length; i += 1) {
+      hash = (hash * 31 + src.charCodeAt(i)) >>> 0;
+    }
+    slug = `w${hash.toString(16)}`;
+  }
+  if (slug.length > 64) {
+    slug = slug.slice(0, 55).replace(/-+$/, '');
+  }
+  return `lex-${slug}`;
+}
+
+export function resolveLexId(item) {
+  if (!item) return '';
+  if (item.lexId && typeof item.lexId === 'string') return item.lexId;
+  return makeLexId(item.word || item.id || '', item.tts_text || '');
 }
 
 /**

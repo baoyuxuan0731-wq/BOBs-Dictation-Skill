@@ -7,6 +7,7 @@ export class DictationAudio {
     this.audioCtx = null;
     this.player = new Audio();
     this.player.preload = 'auto';
+    this.dataBase = './data';
     this.blobCache = new Map();
     this.wakeLock = null;
     this.activeAbort = null;
@@ -102,9 +103,17 @@ export class DictationAudio {
     }
   }
 
+  setDataBase(dataBase) {
+    if (dataBase) this.dataBase = dataBase;
+  }
+
   resolveAudioUrl(item, bookBaseUrl, accent) {
     const rel = item?.audio?.[accent];
     if (!rel) return null;
+    if (rel.startsWith('audio_pool/')) {
+      const root = (item?._dataBase || this.dataBase || './data').replace(/\/$/, '');
+      return `${root}/${rel.replace(/^\//, '')}`;
+    }
     const base = item?._bookBaseUrl || bookBaseUrl || '';
     return `${base.replace(/\/$/, '')}/${rel.replace(/^\//, '')}`;
   }

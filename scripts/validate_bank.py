@@ -10,6 +10,8 @@ import sys
 from pathlib import Path
 from typing import List, Tuple
 
+from lexicon import DATA_DIR, make_lex_id, resolve_audio_file
+
 ROOT = Path(__file__).resolve().parent.parent
 BOOKS_DIR = ROOT / "data" / "books"
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
@@ -85,6 +87,12 @@ def validate_book(book_dir: Path, require_audio: bool = False) -> Tuple[List[str
                 errors.append(f"{book_id}: duplicate word id '{wid}'")
             seen_word_ids.add(wid)
 
+            lex_id = str(item.get("lexId", "")).strip()
+            if lex_id and not SLUG_RE.match(lex_id):
+                errors.append(f"{book_id}/{sec_id}/{wid}: invalid lexId '{lex_id}'")
+            elif not lex_id and word_text:
+                warnings.append(f"{book_id}/{sec_id}/{wid}: missing lexId (suggested '{make_lex_id(word_text, item.get('tts_text', ''))}')")
+
             if not word_text:
                 errors.append(f"{book_id}/{sec_id}/{wid}: empty word")
             else:
@@ -109,7 +117,7 @@ def validate_book(book_dir: Path, require_audio: bool = False) -> Tuple[List[str
             for accent in ("us", "uk"):
                 rel = audio.get(accent)
                 if rel:
-                    audio_path = book_dir / rel
+                    audio_path = resolve_audio_file(book_dir, rel)
                     if audio_path.exists() and audio_path.stat().st_size > 200:
                         audio_counts[accent] += 1
                     else:

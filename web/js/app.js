@@ -1,4 +1,4 @@
-import { computeWritingPauseMs, resolveDataBase, shuffleArray } from './config.js';
+import { computeWritingPauseMs, resolveDataBase, resolveLexId, shuffleArray } from './config.js';
 import { store } from './store.js';
 import { DictationAudio } from './audio.js';
 import { DictationEngine } from './engine.js';
@@ -109,24 +109,25 @@ function getBookBaseUrl(bookId) {
   return `${state.dataBase}/books/${encodeURIComponent(bookId)}`;
 }
 
-function getItemKey(item, fallbackBookId = 'default') {
+function getItemKey(item) {
   if (item._key) return item._key;
-  const bid = item.bookId || fallbackBookId;
-  const wid = item.wordId || item.id;
-  return `${bid}::${wid}`;
+  return resolveLexId(item);
 }
 
 function normalizeQueueItem(item, bookId, bookTitle) {
   const bid = item.bookId || bookId || 'default';
   const bTitle = item.bookTitle || bookTitle || bid;
-  const wid = item.wordId || item.id;
+  const wid = item.wordId || item.id || '';
+  const lexId = resolveLexId(item);
   return {
     ...item,
+    lexId,
     bookId: bid,
     bookTitle: bTitle,
-    id: wid,
-    wordId: wid,
-    _key: `${bid}::${wid}`,
+    id: wid || lexId,
+    wordId: wid || lexId,
+    _key: lexId,
+    _dataBase: state.dataBase,
     _bookBaseUrl: item._bookBaseUrl || getBookBaseUrl(bid),
   };
 }
@@ -170,6 +171,7 @@ async function loadBook(bookId) {
   if (!res.ok) throw new Error(`无法加载词库 ${bookId}`);
   const data = await res.json();
   state.booksCache.set(bookId, data);
+  store.registerBookLexicon(data);
   return data;
 }
 
@@ -424,8 +426,8 @@ function renderBookSetup() {
   const selectedWords = getSelectedWords(book);
   const effectiveCount = s.limitCount > 0 ? Math.min(selectedWords.length, s.limitCount) : selectedWords.length;
   const estSec = estimateSessionSeconds(selectedWords, s);
-  const allBookWordIds = (book.sections || []).flatMap((sec) => (sec.words || []).map((w) => w.id));
-  const bookSummary = store.getSectionSummary(book.id, allBookWordIds);
+  const allBookLexIds = (book.sections || []).flatMap((sec) => (sec.words || []).map((w) => resolveLexId(w)));
+  const bookSummary = store.getLexIdsSummary(allBookLexIds);
   const bookMistakes = store.getMistakeList(book.id);
   const tree = buildSectionTree(book.sections || []);
   const hasCategories = (book.sections || []).some((sec) => sec.category);
@@ -433,8 +435,8 @@ function renderBookSetup() {
   const renderLeafItem = (sec, compact = false) => {
     const checked = state.selectedSectionIds.has(sec.id);
     const st = store.getSectionStat(book.id, sec.id);
-    const secWordIds = (sec.words || []).map((w) => w.id);
-    const secSummary = store.getSectionSummary(book.id, secWordIds);
+    const secLexIds = (sec.words || []).map((w) => resolveLexId(w));
+    const secSummary = store.getLexIdsSummary(secLexIds);
     const statText = st ? `已练 ${st.sessions} 次 · 最近 ${st.lastAccuracy}%` : '尚未听写';
     const isExt = isExpandedSection(sec);
     const labelText = compact ? sec.category || sec.title : sec.title;
@@ -449,7 +451,7 @@ function renderBookSetup() {
         : secSummary.yellow > 0
           ? `<span class="tier-pill yellow">黄 ${secSummary.yellow}</span>`
           : secSummary.tracked > 0
-            ? `<span class="tier-pill ${secSummary.blue === secWordIds.length ? 'blue' : 'green'}">${secSummary.blue + secSummary.green}/${secWordIds.length}</span>`
+            ? `<span class="tier-pill ${secSummary.blue === secLexIds.length ? 'blue' : 'green'}">${secSummary.blue + secSummary.green}/${secLexIds.length}</span>`
             : `<span class="chip">${sec.words.length} 词</span>`;
 
     return `
@@ -470,8 +472,8 @@ function renderBookSetup() {
     selectorHtml = `<div class="tree-root">${tree
       .map((unitNode) => {
         const unitCollapsed = state.collapsedUnits.has(unitNode.name);
-        const unitWordIds = unitNode.sections.flatMap((item) => (item.words || []).map((w) => w.id));
-        const unitSummary = store.getSectionSummary(book.id, unitWordIds);
+        const unitLexIds = unitNode.sections.flatMap((item) => (item.words || []).map((w) => resolveLexId(w)));
+        const unitSummary = store.getLexIdsSummary(unitLexIds);
         const unitSelectedCount = unitNode.sections.filter((item) => state.selectedSectionIds.has(item.id)).length;
         const unitAllChecked = unitSelectedCount === unitNode.sections.length && unitNode.sections.length > 0;
         const unitPartial = unitSelectedCount > 0 && !unitAllChecked;
@@ -479,8 +481,8 @@ function renderBookSetup() {
         const lessonsHtml = unitNode.lessons
           .map((lessonNode) => {
             const lessonCollapsed = state.collapsedLessons.has(lessonNode.key);
-            const lessonWordIds = lessonNode.sections.flatMap((item) => (item.words || []).map((w) => w.id));
-            const lessonSummary = store.getSectionSummary(book.id, lessonWordIds);
+            const lessonLexIds = lessonNode.sections.flatMap((item) => (item.words || []).map((w) => resolveLexId(w)));
+            const lessonSummary = store.getLexIdsSummary(lessonLexIds);
             const lessonSelectedCount = lessonNode.sections.filter((item) => state.selectedSectionIds.has(item.id)).length;
             const lessonAllChecked = lessonSelectedCount === lessonNode.sections.length && lessonNode.sections.length > 0;
             const lessonPartial = lessonSelectedCount > 0 && !lessonAllChecked;
@@ -500,7 +502,7 @@ function renderBookSetup() {
                     <strong class="tree-lesson-name">${escapeHtml(lessonNode.name)}</strong>
                     <span class="tree-meta-right">
                       ${lessonSummary.red > 0 ? `<span class="tier-pill red">红 ${lessonSummary.red}</span>` : ''}
-                      <span class="tree-count">${lessonWordIds.length} 词</span>
+                      <span class="tree-count">${lessonLexIds.length} 词</span>
                     </span>
                   </button>
                 </div>
@@ -532,8 +534,8 @@ function renderBookSetup() {
                 <span class="tree-chevron">${unitCollapsed ? '▸' : '▾'}</span>
                 <strong class="tree-unit-name">${escapeHtml(unitNode.name)}</strong>
                 <span class="tree-meta-right">
-                  ${unitSummary.tracked > 0 ? `<span class="tier-pill green">已听 ${unitSummary.tracked}/${unitWordIds.length}</span>` : ''}
-                  <span class="tree-count">${unitNode.lessons.length ? `${unitNode.lessons.length} 课 · ` : ''}${unitWordIds.length} 词</span>
+                  ${unitSummary.tracked > 0 ? `<span class="tier-pill green">已听 ${unitSummary.tracked}/${unitLexIds.length}</span>` : ''}
+                  <span class="tree-count">${unitNode.lessons.length ? `${unitNode.lessons.length} 课 · ` : ''}${unitLexIds.length} 词</span>
                 </span>
               </button>
             </div>
@@ -1014,7 +1016,7 @@ function updateDictationStage(snap) {
 
   counterEl.textContent = `${snap.index + 1} / ${snap.total}`;
   if (secLabelEl) {
-    const mem = store.getWordMemory(snap.currentItem.bookId, snap.currentItem.wordId || snap.currentItem.id);
+    const mem = store.getWordMemoryByLexId(resolveLexId(snap.currentItem));
     const tierTag = mem ? `${formatTierBadge(mem)} · ` : '';
     secLabelEl.textContent = `${tierTag}${snap.currentItem.sectionTitle || state.sessionContext?.label || ''}`;
   }
@@ -1086,7 +1088,7 @@ function openReview(result) {
   );
   for (const item of normalizedQueue) {
     const key = getItemKey(item);
-    const existing = store.getWordMemory(item.bookId, item.wordId);
+    const existing = store.getWordMemoryByLexId(item.lexId);
     snapshots.set(key, existing ? JSON.parse(JSON.stringify(existing)) : null);
   }
 
@@ -1158,6 +1160,7 @@ function commitCurrentReview({ silent = false } = {}) {
     const key = getItemKey(item);
     return {
       key,
+      lexId: item.lexId,
       bookId: item.bookId,
       bookTitle: item.bookTitle,
       item,
@@ -1454,14 +1457,27 @@ function renderReview() {
 // Smart Review Studio (Ebbinghaus x FSRS)
 // ==========================================
 
-function renderSmartReview() {
-  const allTracked = store.getMemoryList();
+function buildTrackedBookMap(records) {
   const bookMap = new Map();
-  for (const rec of allTracked) {
-    if (!bookMap.has(rec.bookId)) {
+  for (const rec of records) {
+    for (const bid of Object.keys(rec.books || {})) {
+      if (!bookMap.has(bid)) bookMap.set(bid, getBookTitleById(bid));
+    }
+    if (rec.bookId && !bookMap.has(rec.bookId)) {
       bookMap.set(rec.bookId, getBookTitleById(rec.bookId));
     }
   }
+  for (const b of state.index?.books || []) {
+    if (!bookMap.has(b.id) && store.getMemoryList({ bookId: b.id }).length > 0) {
+      bookMap.set(b.id, b.title || b.id);
+    }
+  }
+  return bookMap;
+}
+
+function renderSmartReview() {
+  const allTracked = store.getMemoryList();
+  const bookMap = buildTrackedBookMap(allTracked);
 
   if (state.smartReviewBookId !== 'all' && !bookMap.has(state.smartReviewBookId)) {
     state.smartReviewBookId = 'all';
@@ -1470,8 +1486,8 @@ function renderSmartReview() {
     state.chartTab = allTracked.length === 0 ? 'forgetting' : 'forecast';
   }
   const scopeBookId = state.smartReviewBookId;
-  const scopedRecords = scopeBookId === 'all' ? allTracked : allTracked.filter((r) => r.bookId === scopeBookId);
   const now = Date.now();
+  const scopedRecords = scopeBookId === 'all' ? allTracked : store.getMemoryList({ bookId: scopeBookId, now });
   const summary = store.getSummary({ bookId: scopeBookId === 'all' ? null : scopeBookId, now });
   const todayHist = store.getTodayHistory(now);
 
@@ -1507,7 +1523,7 @@ function renderSmartReview() {
             </button>
             ${Array.from(bookMap.entries())
               .map(([bid, title]) => {
-                const cnt = allTracked.filter((r) => r.bookId === bid).length;
+                const cnt = store.getMemoryList({ bookId: bid, now }).length;
                 return `
                   <button type="button" class="filter-tab ${scopeBookId === bid ? 'active' : ''}" data-sr-book="${escapeHtml(bid)}">
                     ${escapeHtml(title)} (${cnt})
@@ -1814,12 +1830,7 @@ function renderSmartReview() {
 function renderMemoryNotebook() {
   const now = Date.now();
   const allList = store.getMemoryList({ now });
-  const bookMap = new Map();
-  for (const rec of allList) {
-    if (!bookMap.has(rec.bookId)) {
-      bookMap.set(rec.bookId, getBookTitleById(rec.bookId));
-    }
-  }
+  const bookMap = buildTrackedBookMap(allList);
 
   const filterBookId =
     state.memoryFilterBookId !== 'all' && !bookMap.has(state.memoryFilterBookId)
@@ -1827,7 +1838,7 @@ function renderMemoryNotebook() {
       : state.memoryFilterBookId;
   state.memoryFilterBookId = filterBookId;
 
-  const bookScoped = filterBookId === 'all' ? allList : allList.filter((r) => r.bookId === filterBookId);
+  const bookScoped = filterBookId === 'all' ? allList : store.getMemoryList({ bookId: filterBookId, now });
   const tabCounts = {
     all: bookScoped.length,
     red: bookScoped.filter((r) => r.tier === 'red').length,
@@ -1894,14 +1905,18 @@ function renderMemoryNotebook() {
           const retPct = Math.round(getWordRetrievability(rec, now) * 100);
           const dueText = formatDueText(rec, now);
           const dueCls = rec.tier === 'red' || dueText.startsWith('已超期') ? 'overdue' : dueText === '今日到期' ? 'today' : '';
-          const compositeId = `${rec.bookId}::${rec.wordId}`;
+          const lexId = rec.lexId;
+          const bookEntries = Object.values(rec.books || {});
+          const sourceText = bookEntries.length > 1
+            ? bookEntries.map((b) => b.bookTitle || getBookTitleById(b.bookId)).join(' · ')
+            : `${item.bookTitle || rec.bookId}${item.sectionTitle ? ` · ${item.sectionTitle}` : ''}`;
 
           return `
             <div class="answer-row">
               <span class="answer-index">${idx + 1}</span>
               <div class="answer-body">
                 <div class="answer-head">
-                  <span class="answer-word">${escapeHtml(item.word || rec.wordId)}</span>
+                  <span class="answer-word" title="全局词条号：${escapeHtml(lexId)}">${escapeHtml(item.word || lexId)}</span>
                   ${ipa ? `<span class="answer-ipa">${escapeHtml(ipa)}</span>` : ''}
                   <span class="tier-pill ${rec.tier}">${escapeHtml(formatTierBadge(rec))}</span>
                   ${isLeech(rec) ? `<span class="leech-chip">⚠ 顽固词 (错 ${rec.lapses} 次)</span>` : ''}
@@ -1914,17 +1929,17 @@ function renderMemoryNotebook() {
                   <span>记忆度 ${retPct}%</span>
                   <span>稳定性 ${(rec.stability || 0).toFixed(1)}天</span>
                   <span>练 ${rec.reps || 0} 次 · 错 ${rec.lapses || 0} 次</span>
-                  <span>${escapeHtml(item.bookTitle || rec.bookId)}${item.sectionTitle ? ` · ${escapeHtml(item.sectionTitle)}` : ''}</span>
+                  <span>${escapeHtml(sourceText)}</span>
                 </div>
               </div>
               <div class="answer-actions">
                 <button class="icon-btn" type="button" data-m-play="${idx}" title="听发音">🔊</button>
                 ${
                   rec.tier !== 'red'
-                    ? `<button class="btn btn-secondary" type="button" data-m-demote="${escapeHtml(compositeId)}" style="padding: 7px 10px; font-size: 0.78rem;">降为红词</button>`
+                    ? `<button class="btn btn-secondary" type="button" data-m-demote="${escapeHtml(lexId)}" style="padding: 7px 10px; font-size: 0.78rem;">降为红词</button>`
                     : ''
                 }
-                <button class="btn btn-secondary" type="button" data-m-reset="${escapeHtml(compositeId)}" style="padding: 7px 10px; font-size: 0.78rem;">
+                <button class="btn btn-secondary" type="button" data-m-reset="${escapeHtml(lexId)}" style="padding: 7px 10px; font-size: 0.78rem;">
                   重置
                 </button>
               </div>
@@ -2028,8 +2043,7 @@ function renderMemoryNotebook() {
 
   appRoot.querySelectorAll('[data-m-demote]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const [bookId, wordId] = btn.dataset.mDemote.split('::');
-      store.demoteWordToRed(bookId, wordId);
+      store.demoteWordToRed(btn.dataset.mDemote);
       updateGlobalBadges();
       showToast('已降回 🔴 错词本');
       renderMemoryNotebook();
@@ -2038,8 +2052,7 @@ function renderMemoryNotebook() {
 
   appRoot.querySelectorAll('[data-m-reset]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const [bookId, wordId] = btn.dataset.mReset.split('::');
-      store.resetWordMemory(bookId, wordId);
+      store.resetWordMemory(btn.dataset.mReset);
       updateGlobalBadges();
       showToast('已重置为未听写状态');
       renderMemoryNotebook();
@@ -2212,6 +2225,7 @@ async function init() {
     const resolved = await resolveDataBase();
     state.dataBase = resolved.base;
     state.index = resolved.index;
+    audio.setDataBase(state.dataBase);
     render();
   } catch (err) {
     appRoot.innerHTML = `

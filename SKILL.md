@@ -12,8 +12,8 @@ description: >-
 ## 仓库关键路径
 
 - `inbox_pdfs/`：本地待处理 PDF 暂存目录（`.gitignore` 默认忽略 `.pdf`，切勿将受版权保护的原书 PDF 提交到公开仓库）。
-- `data/books/<book-id>/book.json`：单本书的分节词库数据。
-- `data/books/<book-id>/audio/{us,uk}/`：`edge-tts` 预生成的自然发音 MP3（带 `.cache.json` 增量缓存）。
+- `data/books/<book-id>/book.json`：单本书的分节词库数据（每个词条携带全局规范词条号 `lexId`）。
+- `data/audio_pool/{us,uk}/{a..z}/lex-*.mp3`：全局跨书共享音频池（`edge-tts` 按 `lexId` 去重合成，带 `.cache.json` 增量缓存；新书复用已有词音频零重复生成）。
 - `data/index.json`：前端自动读取的书目总索引（由 `scripts/build_index.py` 生成，勿手改）。
 - `web/`：零构建纯静态 GitHub Pages 听写前端。
 - `scripts/`：PDF 提取、词库校验、音频合成、索引构建与本地预览脚本。
@@ -51,6 +51,7 @@ description: >-
       "words": [
         {
           "id": "u01-001",
+          "lexId": "lex-ambiguity",
           "word": "ambiguity",
           "tts_text": "ambiguity",
           "phonetic_us": "/ˌæmbɪˈɡjuːəti/",
@@ -59,8 +60,8 @@ description: >-
           "meaning": "歧义；模棱两可",
           "note": "可选：复数/不规则变化/同音词辨析",
           "audio": {
-            "us": "audio/us/u01-001.mp3",
-            "uk": "audio/uk/u01-001.mp3"
+            "us": "audio_pool/us/a/lex-ambiguity.mp3",
+            "uk": "audio_pool/uk/a/lex-ambiguity.mp3"
           }
         }
       ]
@@ -78,8 +79,8 @@ description: >-
    - 许多 PDF 使用私有字体编码音标，直接抽文本会出现方框、拉丁扩展乱码或控制字符。发现乱码必须修复为标准 IPA（形如 `/.../`），不可原样入库。
 3. **同音词提示**：
    - 遇到明显同音易混词（如 `principle` / `principal`、`stationary` / `stationery`、`complement` / `compliment`），在 `note` 中标注简短辨析，方便用户在核对或开启“易混提示”时区分。
-4. **节内去重与编号稳定**：
-   - 同一 `book.json` 内每个 `word.id` 必须唯一且尽量稳定（如 `u01-001`），避免修改一两个词导致全书音频文件名变动。
+4. **节内去重、全局 `lexId` 与共享音频池**：
+   - 同一 `book.json` 内每个 `word.id` 唯一；每个词条同时具有全局规范号 `lexId`（由 `scripts/lexicon.py:make_lex_id` 按标准化拼写生成，如 `lex-ambition`），跨书打通红/黄/绿/蓝 5 色记忆曲线，并由 `scripts/generate_audio.py` 自动指向 `data/audio_pool/{us,uk}/{首字母}/{lexId}.mp3` 复用已有语音。
 
 ## 常用命令行速查
 
