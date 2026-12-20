@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-14T10:54:25Z",
-  "bookCount": 2,
+  "generatedAt": "2026-12-20T06:56:44Z",
+  "bookCount": 1,
   "books": [
     {
       "id": "cet6-liuxiaoyan",
@@ -32,28 +32,6 @@
       "unitTitles": [
         "Unit 1"
       ]
-    },
-    {
-      "id": "demo-academic-core",
-      "title": "Academic English Core (示范词库)",
-      "subtitle": "2 节 · 24 个高频学术英语单词与短语，含美/英双口音自然音频",
-      "sourceNote": "BOBs-Dictation-Skill 内置原创示例词库",
-      "defaultAccent": "us",
-      "accentsAvailable": [
-        "us",
-        "uk"
-      ],
-      "sectionCount": 2,
-      "unitCount": 0,
-      "lessonCount": 0,
-      "wordCount": 24,
-      "updatedAt": "2026-12-14",
-      "path": "books/demo-academic-core/book.json",
-      "sectionTitles": [
-        "Unit 1 · Research & Reasoning",
-        "Unit 2 · Academic Phrases & Confusables"
-      ],
-      "unitTitles": []
     }
   ]
 }
