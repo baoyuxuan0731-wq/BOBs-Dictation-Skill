@@ -37,7 +37,7 @@ export function startOfLocalDay(ts = Date.now()) {
 export function addLocalDays(ts, days) {
   const d = new Date(ts);
   d.setHours(0, 0, 0, 0);
-  d.setDate(d.getDate() + Math.max(0, Math.round(days)));
+  d.setDate(d.getDate() + Math.round(days));
   return d.getTime();
 }
 

@@ -87,6 +87,39 @@ function ensureMigrated() {
   }
 }
 
+function countTiersInMemory(memory, bookId = null) {
+  const counts = { red: 0, yellow: 0, green: 0, blue: 0 };
+  const bookIds = bookId ? [bookId] : Object.keys(memory || {});
+  for (const bid of bookIds) {
+    for (const rec of Object.values(memory?.[bid] || {})) {
+      if (rec && counts[rec.tier] !== undefined) {
+        counts[rec.tier] += 1;
+      }
+    }
+  }
+  return counts;
+}
+
+function recordTodayTierSnapshot(memory, now = Date.now()) {
+  const history = readJson(STORAGE_KEYS.history, {});
+  const dayKey = getLocalDayKey(now);
+  const prevDay = history[dayKey] || { reviewed: 0, right: 0, promoted: 0 };
+  const byBook = {};
+  for (const bid of Object.keys(memory || {})) {
+    byBook[bid] = countTiersInMemory(memory, bid);
+  }
+  history[dayKey] = {
+    ...prevDay,
+    tiers: countTiersInMemory(memory),
+    byBook,
+  };
+  const keys = Object.keys(history).sort();
+  while (keys.length > 90) {
+    delete history[keys.shift()];
+  }
+  writeJson(STORAGE_KEYS.history, history);
+}
+
 function syncLegacyMistakesShadow(memory) {
   const shadow = {};
   for (const [bookId, words] of Object.entries(memory || {})) {
@@ -239,6 +272,7 @@ export const store = {
     }
 
     this.saveAllMemory(memory);
+    recordTodayTierSnapshot(memory, now);
 
     if (recordHistory && entries.length > 0) {
       const history = readJson(STORAGE_KEYS.history, {});
@@ -251,6 +285,7 @@ export const store = {
         counters.yellowToGreen +
         counters.greenToBlue;
       history[dayKey] = {
+        ...prevDay,
         reviewed: prevDay.reviewed + counters.total,
         right: prevDay.right + counters.right,
         promoted: prevDay.promoted + promotedCount,
@@ -277,6 +312,7 @@ export const store = {
     if (!memory[bookId]) memory[bookId] = {};
     memory[bookId][wordId] = next;
     this.saveAllMemory(memory);
+    recordTodayTierSnapshot(memory, now);
     return { record: next, transition };
   },
 
@@ -288,6 +324,7 @@ export const store = {
     next.meta = prev.meta;
     memory[bookId][wordId] = next;
     this.saveAllMemory(memory);
+    recordTodayTierSnapshot(memory, now);
     return next;
   },
 
@@ -299,12 +336,17 @@ export const store = {
         delete memory[bookId];
       }
       this.saveAllMemory(memory);
+      recordTodayTierSnapshot(memory, Date.now());
     }
   },
 
   getTodayHistory(now = Date.now()) {
     const history = readJson(STORAGE_KEYS.history, {});
     return history[getLocalDayKey(now)] || { reviewed: 0, right: 0, promoted: 0 };
+  },
+
+  getHistoryMap() {
+    return readJson(STORAGE_KEYS.history, {});
   },
 
   // ==========================================
@@ -487,9 +529,12 @@ export const store = {
       for (const [dayKey, h] of Object.entries(parsed.history)) {
         const prev = current[dayKey] || { reviewed: 0, right: 0, promoted: 0 };
         current[dayKey] = {
+          ...prev,
           reviewed: Math.max(prev.reviewed || 0, h.reviewed || 0),
           right: Math.max(prev.right || 0, h.right || 0),
           promoted: Math.max(prev.promoted || 0, h.promoted || 0),
+          ...(h.tiers ? { tiers: h.tiers } : {}),
+          ...(h.byBook ? { byBook: h.byBook } : {}),
         };
       }
       writeJson(STORAGE_KEYS.history, current);

@@ -13,6 +13,11 @@ import {
   isLeech,
   isWordDue,
 } from './srs.js';
+import {
+  renderForecastChart,
+  renderForgettingChart,
+  renderGrowthChart,
+} from './charts.js';
 
 const RING_RADIUS = 92;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
@@ -41,6 +46,11 @@ const state = {
 
   // Smart review & memory notebook filters
   smartReviewBookId: 'all',
+  chartTab: 'forecast', // forecast | forgetting | growth
+  chartTabUserPicked: false,
+  chartForecastDay: 0,
+  chartCurveDay: 3,
+  chartGrowthDay: 13,
   memoryFilterBookId: 'all',
   memoryFilterTier: 'all', // all | red | yellow | green | blue | leech
   memorySort: 'urgency', // urgency | recent | lapses
@@ -278,8 +288,8 @@ function renderHome() {
     globalSummary.dueTotal > 0
       ? `<button class="btn btn-warm" type="button" id="homeSmartReviewBtn">今日智能复习 (${globalSummary.dueTotal} 词到期)</button>`
       : globalSummary.tracked > 0
-        ? `<button class="btn btn-secondary" type="button" id="homeSmartReviewBtn">智能复习（已学 ${globalSummary.tracked} 词）</button>`
-        : '';
+        ? `<button class="btn btn-secondary" type="button" id="homeSmartReviewBtn">智能复习与记忆图表 (${globalSummary.tracked} 词)</button>`
+        : `<button class="btn btn-secondary" type="button" id="homeSmartReviewBtn">查看遗忘曲线与智能复习</button>`;
 
   appRoot.innerHTML = `
     <section class="page-header">
@@ -1456,6 +1466,9 @@ function renderSmartReview() {
   if (state.smartReviewBookId !== 'all' && !bookMap.has(state.smartReviewBookId)) {
     state.smartReviewBookId = 'all';
   }
+  if (!state.chartTabUserPicked) {
+    state.chartTab = allTracked.length === 0 ? 'forgetting' : 'forecast';
+  }
   const scopeBookId = state.smartReviewBookId;
   const scopedRecords = scopeBookId === 'all' ? allTracked : allTracked.filter((r) => r.bookId === scopeBookId);
   const now = Date.now();
@@ -1621,6 +1634,21 @@ function renderSmartReview() {
       </button>
     </div>
 
+    <section class="card chart-card" id="smartReviewChartCard">
+      <div class="chart-header">
+        <div class="chart-title-wrap">
+          <h2>记忆趋势与遗忘预测</h2>
+          <small>横坐标为天数 · 点击任意柱子或天数可查看分色详情</small>
+        </div>
+        <div class="chart-tabs" role="tablist" aria-label="图表切换">
+          <button type="button" class="chart-tab-btn ${state.chartTab === 'forecast' ? 'active' : ''}" data-chart-tab="forecast">未来14天到期</button>
+          <button type="button" class="chart-tab-btn ${state.chartTab === 'forgetting' ? 'active' : ''}" data-chart-tab="forgetting">遗忘曲线</button>
+          <button type="button" class="chart-tab-btn ${state.chartTab === 'growth' ? 'active' : ''}" data-chart-tab="growth">近14天成长</button>
+        </div>
+      </div>
+      <div id="smartReviewChartBody"></div>
+    </section>
+
     ${previewSectionHtml}
 
     <details class="science-details">
@@ -1639,6 +1667,72 @@ function renderSmartReview() {
       </div>
     </details>
   `;
+
+  const renderChartBody = () => {
+    const bodyEl = document.getElementById('smartReviewChartBody');
+    if (!bodyEl) return;
+    const chartNow = Date.now();
+    if (state.chartTab === 'forgetting') {
+      bodyEl.innerHTML = renderForgettingChart(scopedRecords, {
+        inspectDay: state.chartCurveDay,
+        now: chartNow,
+      });
+      bodyEl.querySelectorAll('[data-curve-day]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.chartCurveDay = Number(btn.dataset.curveDay);
+          renderChartBody();
+        });
+      });
+      // Allow clicking anywhere along the forgetting curve SVG X-axis to inspect any day 0..30
+      const svgEl = bodyEl.querySelector('.chart-svg');
+      svgEl?.addEventListener('click', (e) => {
+        const rect = svgEl.getBoundingClientRect();
+        if (!rect.width) return;
+        const relX = ((e.clientX - rect.left) / rect.width) * 680;
+        const day = Math.round(((relX - 42) / (680 - 42 - 20)) * 30);
+        if (day >= 0 && day <= 30) {
+          state.chartCurveDay = day;
+          renderChartBody();
+        }
+      });
+    } else if (state.chartTab === 'growth') {
+      bodyEl.innerHTML = renderGrowthChart(store.getHistoryMap(), scopedRecords, {
+        bookId: scopeBookId,
+        selectedIdx: state.chartGrowthDay,
+        now: chartNow,
+      });
+      bodyEl.querySelectorAll('[data-growth-day]').forEach((col) => {
+        col.addEventListener('click', () => {
+          state.chartGrowthDay = Number(col.dataset.growthDay);
+          renderChartBody();
+        });
+      });
+    } else {
+      bodyEl.innerHTML = renderForecastChart(scopedRecords, {
+        selectedDay: state.chartForecastDay,
+        now: chartNow,
+      });
+      bodyEl.querySelectorAll('[data-chart-day]').forEach((col) => {
+        col.addEventListener('click', () => {
+          state.chartForecastDay = Number(col.dataset.chartDay);
+          renderChartBody();
+        });
+      });
+    }
+  };
+
+  renderChartBody();
+
+  appRoot.querySelectorAll('[data-chart-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.chartTabUserPicked = true;
+      state.chartTab = btn.dataset.chartTab;
+      appRoot.querySelectorAll('[data-chart-tab]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.chartTab === state.chartTab);
+      });
+      renderChartBody();
+    });
+  });
 
   document.getElementById('srBackBtn')?.addEventListener('click', () => {
     state.view = 'home';
