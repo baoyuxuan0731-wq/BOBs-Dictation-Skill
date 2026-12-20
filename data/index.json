@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-20T07:29:03Z",
+  "generatedAt": "2026-12-20T07:40:25Z",
   "bookCount": 1,
   "books": [
     {
       "id": "cet6-liuxiaoyan",
       "title": "26英语六级 · 你还在背单词吗（刘晓艳）",
-      "subtitle": "按 Unit / Lesson 整理的六级核心词群与基础听写词库（已入库 Unit 1–Unit 11 共 43 课 · 4070 词）",
+      "subtitle": "按 Unit / Lesson 整理的六级核心词群与基础听写词库（已入库 Unit 1–Unit 14 共 53 课 · 7437 词）",
       "sourceNote": "整理自《26英语六级你还在背单词吗》（刘晓艳）词表，仅保留词条、音标与简明释义用于个人听写",
       "defaultAccent": "us",
       "accentsAvailable": [
         "us",
         "uk"
       ],
-      "sectionCount": 82,
-      "unitCount": 11,
-      "lessonCount": 43,
-      "wordCount": 4070,
+      "sectionCount": 92,
+      "unitCount": 14,
+      "lessonCount": 53,
+      "wordCount": 7437,
       "updatedAt": "2026-12-20",
       "path": "books/cet6-liuxiaoyan/book.json",
       "sectionTitles": [
@@ -101,7 +101,17 @@
         "Unit 11 · Lesson 1 · 基础高频词",
         "Unit 11 · Lesson 2 · 基础高频词",
         "Unit 11 · Lesson 3 · 基础高频词",
-        "Unit 11 · Lesson 4 · 基础高频词"
+        "Unit 11 · Lesson 4 · 基础高频词",
+        "Unit 12 · Lesson 1 · 基础高频词",
+        "Unit 12 · Lesson 2 · 基础高频词",
+        "Unit 12 · Lesson 3 · 基础高频词",
+        "Unit 12 · Lesson 4 · 基础高频词",
+        "Unit 13 · Lesson 1 · 基础高频词",
+        "Unit 13 · Lesson 2 · 基础高频词",
+        "Unit 13 · Lesson 3 · 基础高频词",
+        "Unit 13 · Lesson 4 · 基础高频词",
+        "Unit 14 · Lesson 1 · 基础高频词",
+        "Unit 14 · Lesson 2 · 基础高频词"
       ],
       "unitTitles": [
         "Unit 1",
@@ -114,7 +124,10 @@
         "Unit 8",
         "Unit 9",
         "Unit 10",
-        "Unit 11"
+        "Unit 11",
+        "Unit 12",
+        "Unit 13",
+        "Unit 14"
       ]
     }
   ]
