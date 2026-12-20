@@ -2,6 +2,17 @@ import { computeWritingPauseMs, resolveDataBase, shuffleArray } from './config.j
 import { store } from './store.js';
 import { DictationAudio } from './audio.js';
 import { DictationEngine } from './engine.js';
+import {
+  buildSmartReviewQueue,
+  computeUrgencyScore,
+  evaluateWordReview,
+  formatDueText,
+  formatTierBadge,
+  formatTransitionPreview,
+  getWordRetrievability,
+  isLeech,
+  isWordDue,
+} from './srs.js';
 
 const RING_RADIUS = 92;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
@@ -9,6 +20,9 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 const appRoot = document.getElementById('appRoot');
 const toastRegion = document.getElementById('toastRegion');
 const globalMistakeBadge = document.getElementById('globalMistakeBadge');
+const globalDueBadge = document.getElementById('globalDueBadge');
+const navSmartReviewBtn = document.getElementById('navSmartReviewBtn');
+const navMemoryBtn = document.getElementById('navMemoryBtn');
 const backupModal = document.getElementById('backupModal');
 const backupTextarea = document.getElementById('backupTextarea');
 
@@ -18,18 +32,23 @@ const state = {
   dataBase: './data',
   index: null,
   booksCache: new Map(), // bookId -> bookJson
-  view: 'home', // home | book | dictation | review | mistakes
+  view: 'home', // home | book | dictation | review | smart_review | memory
   activeBook: null,
   selectedSectionIds: new Set(),
   collapsedUnits: new Set(),
   collapsedLessons: new Set(),
   settings: store.getSettings(),
-  mistakeFilterBookId: 'all',
+
+  // Smart review & memory notebook filters
+  smartReviewBookId: 'all',
+  memoryFilterBookId: 'all',
+  memoryFilterTier: 'all', // all | red | yellow | green | blue | leech
+  memorySort: 'urgency', // urgency | recent | lapses
 
   // Active dictation / review session
-  sessionContext: null, // { bookId, bookTitle, bookBaseUrl, sectionIds, label, isMistakeDrill }
+  sessionContext: null, // { bookId, bookTitle, bookBaseUrl, sectionIds, label, mode: 'section'|'smart_review'|'memory_drill' }
   peeking: false,
-  lastReview: null, // { queue, flaggedIds, wrongIds: Set, durationSec, context }
+  lastReview: null,
 };
 
 const engine = new DictationEngine(audio, {
@@ -66,7 +85,7 @@ function showToast(msg) {
     el.style.opacity = '0';
     el.style.transition = 'opacity 0.25s';
     setTimeout(() => el.remove(), 260);
-  }, 2200);
+  }, 2400);
 }
 
 function formatDuration(sec) {
@@ -76,10 +95,46 @@ function formatDuration(sec) {
   return m > 0 ? `${m}分${String(rem).padStart(2, '0')}秒` : `${rem}秒`;
 }
 
+function getBookBaseUrl(bookId) {
+  return `${state.dataBase}/books/${encodeURIComponent(bookId)}`;
+}
+
+function getItemKey(item, fallbackBookId = 'default') {
+  if (item._key) return item._key;
+  const bid = item.bookId || fallbackBookId;
+  const wid = item.wordId || item.id;
+  return `${bid}::${wid}`;
+}
+
+function normalizeQueueItem(item, bookId, bookTitle) {
+  const bid = item.bookId || bookId || 'default';
+  const bTitle = item.bookTitle || bookTitle || bid;
+  const wid = item.wordId || item.id;
+  return {
+    ...item,
+    bookId: bid,
+    bookTitle: bTitle,
+    id: wid,
+    wordId: wid,
+    _key: `${bid}::${wid}`,
+    _bookBaseUrl: item._bookBaseUrl || getBookBaseUrl(bid),
+  };
+}
+
 function updateGlobalBadges() {
-  const count = store.getMistakeCount();
-  globalMistakeBadge.textContent = String(count);
-  globalMistakeBadge.classList.toggle('zero', count === 0);
+  const redCount = store.getMistakeCount();
+  const dueCount = store.getDueCount();
+
+  if (globalMistakeBadge) {
+    globalMistakeBadge.textContent = String(redCount);
+    globalMistakeBadge.classList.toggle('zero', redCount === 0);
+  }
+  if (globalDueBadge) {
+    globalDueBadge.textContent = String(dueCount);
+    globalDueBadge.classList.toggle('zero', dueCount === 0);
+  }
+  navSmartReviewBtn?.classList.toggle('active-nav', state.view === 'smart_review');
+  navMemoryBtn?.classList.toggle('active-nav', state.view === 'memory');
 }
 
 function applyTheme(theme) {
@@ -88,8 +143,11 @@ function applyTheme(theme) {
   if (icon) icon.textContent = theme === 'dark' ? '☀' : '☾';
 }
 
-function getBookBaseUrl(bookId) {
-  return `${state.dataBase}/books/${encodeURIComponent(bookId)}`;
+function getBookTitleById(bookId) {
+  const fromIndex = state.index?.books?.find((b) => b.id === bookId)?.title;
+  if (fromIndex) return fromIndex;
+  const sample = store.getMemoryList({ bookId })[0];
+  return sample?.meta?.bookTitle || bookId;
 }
 
 async function loadBook(bookId) {
@@ -105,8 +163,45 @@ async function loadBook(bookId) {
   return data;
 }
 
+/**
+ * Render a 5-color stacked mastery bar (blue / green / yellow / red / unseen).
+ */
+function renderMasteryBar(summary, { size = '', showLegend = true, compact = false } = {}) {
+  const total = summary.blue + summary.green + summary.yellow + summary.red + summary.unseen;
+  if (total <= 0) return '';
+
+  const pct = (n) => `${((n / total) * 100).toFixed(2)}%`;
+  const barHtml = `
+    <div class="mastery-bar ${size}" title="蓝 ${summary.blue} · 绿 ${summary.green} · 黄 ${summary.yellow} · 红 ${summary.red} · 未听 ${summary.unseen}">
+      ${summary.blue > 0 ? `<span class="mastery-seg blue" style="width:${pct(summary.blue)}"></span>` : ''}
+      ${summary.green > 0 ? `<span class="mastery-seg green" style="width:${pct(summary.green)}"></span>` : ''}
+      ${summary.yellow > 0 ? `<span class="mastery-seg yellow" style="width:${pct(summary.yellow)}"></span>` : ''}
+      ${summary.red > 0 ? `<span class="mastery-seg red" style="width:${pct(summary.red)}"></span>` : ''}
+      ${summary.unseen > 0 ? `<span class="mastery-seg unseen" style="width:${pct(summary.unseen)}"></span>` : ''}
+    </div>
+  `;
+
+  if (!showLegend) return barHtml;
+
+  const legendItems = [];
+  if (summary.blue > 0) legendItems.push(`<span class="legend-dot blue"><i></i>蓝 ${summary.blue}</span>`);
+  if (summary.green > 0) legendItems.push(`<span class="legend-dot green"><i></i>绿 ${summary.green}</span>`);
+  if (summary.yellow > 0) legendItems.push(`<span class="legend-dot yellow"><i></i>黄 ${summary.yellow}</span>`);
+  if (summary.red > 0) legendItems.push(`<span class="legend-dot red"><i></i>红 ${summary.red}</span>`);
+  if (!compact && summary.unseen > 0) {
+    legendItems.push(`<span class="legend-dot unseen"><i></i>未听 ${summary.unseen}</span>`);
+  }
+
+  return `
+    <div class="mastery-block">
+      ${barHtml}
+      ${legendItems.length ? `<div class="mastery-legend">${legendItems.join('')}</div>` : ''}
+    </div>
+  `;
+}
+
 // ==========================================
-// Views Rendering
+// Views Router
 // ==========================================
 
 function render() {
@@ -115,23 +210,30 @@ function render() {
   else if (state.view === 'book') renderBookSetup();
   else if (state.view === 'dictation') renderDictationShell();
   else if (state.view === 'review') renderReview();
-  else if (state.view === 'mistakes') renderMistakes();
+  else if (state.view === 'smart_review') renderSmartReview();
+  else if (state.view === 'memory') renderMemoryNotebook();
 }
+
+// ==========================================
+// Home Bookshelf
+// ==========================================
 
 function renderHome() {
   const books = state.index?.books || [];
-  const totalMistakes = store.getMistakeCount();
+  const globalSummary = store.getSummary();
 
   const cardsHtml = books.length
     ? books
         .map((book) => {
-          const mistakeCount = store.getMistakeCount(book.id);
+          const summary = store.getSummary({ bookId: book.id, totalWords: book.wordCount });
           const accents = (book.accentsAvailable || []).map((a) => (a === 'uk' ? '英音' : '美音'));
           const accentChips = accents.length
             ? accents.map((lbl) => `<span class="chip accent">${lbl}音频</span>`).join('')
             : `<span class="chip">浏览器语音</span>`;
-          const mistakeChip =
-            mistakeCount > 0 ? `<span class="chip danger">错词 ${mistakeCount}</span>` : '';
+          const dueChip =
+            summary.dueTotal > 0 ? `<span class="chip warm">到期 ${summary.dueTotal}</span>` : '';
+          const redChip =
+            summary.red > 0 ? `<span class="chip danger">红词 ${summary.red}</span>` : '';
           const structureChips =
             book.unitCount > 0 && book.lessonCount > 0
               ? `<span class="chip">${book.unitCount} 单元</span><span class="chip">${book.lessonCount} 课</span>`
@@ -153,8 +255,10 @@ function renderHome() {
                 ${structureChips}
                 <span class="chip">${book.wordCount} 词</span>
                 ${accentChips}
-                ${mistakeChip}
+                ${dueChip}
+                ${redChip}
               </div>
+              ${summary.tracked > 0 ? renderMasteryBar(summary, { compact: false }) : ''}
               <div class="book-card-footer">
                 <span>${escapeHtml(footerSummary)}</span>
                 <strong>进入选节 →</strong>
@@ -170,17 +274,20 @@ function renderHome() {
       </div>
     `;
 
+  const heroCta =
+    globalSummary.dueTotal > 0
+      ? `<button class="btn btn-warm" type="button" id="homeSmartReviewBtn">今日智能复习 (${globalSummary.dueTotal} 词到期)</button>`
+      : globalSummary.tracked > 0
+        ? `<button class="btn btn-secondary" type="button" id="homeSmartReviewBtn">智能复习（已学 ${globalSummary.tracked} 词）</button>`
+        : '';
+
   appRoot.innerHTML = `
     <section class="page-header">
       <div>
         <h1 class="page-title">英语听写书架</h1>
-        <p class="page-subtitle">选一本书与小节，点「开始听写」即可放下手机低头手写，系统将自动乱序连播并留出书写停顿。</p>
+        <p class="page-subtitle">选一本书与小节即可低头手写听写；批改后自动生成红/黄/绿/蓝 5 色记忆曲线，按艾宾浩斯间隔智能复习。</p>
       </div>
-      ${
-        totalMistakes > 0
-          ? `<button class="btn btn-warm" type="button" id="homeMistakeDrillBtn">复习全部错词 (${totalMistakes})</button>`
-          : ''
-      }
+      <div class="hero-actions">${heroCta}</div>
     </section>
 
     <div class="books-grid">${cardsHtml}</div>
@@ -189,18 +296,22 @@ function renderHome() {
   appRoot.querySelectorAll('[data-open-book]').forEach((btn) => {
     btn.addEventListener('click', () => openBook(btn.dataset.openBook));
   });
-  document.getElementById('homeMistakeDrillBtn')?.addEventListener('click', () => {
-    state.view = 'mistakes';
+  document.getElementById('homeSmartReviewBtn')?.addEventListener('click', () => {
+    state.smartReviewBookId = 'all';
+    state.view = 'smart_review';
     render();
   });
 }
+
+// ==========================================
+// Book Setup (3-Level Tree + Settings)
+// ==========================================
 
 async function openBook(bookId) {
   appRoot.innerHTML = `<div class="loading-card"><div class="spinner"></div><p>正在加载词库章节…</p></div>`;
   try {
     const book = await loadBook(bookId);
     state.activeBook = book;
-    // Default select first section (typically Unit 1 Lesson 1 Core) so user can start in one click
     state.selectedSectionIds = new Set(book.sections.length ? [book.sections[0].id] : []);
     state.collapsedUnits = new Set();
     state.collapsedLessons = new Set();
@@ -260,12 +371,17 @@ function getSelectedWords(book) {
   for (const sec of book.sections || []) {
     if (!state.selectedSectionIds.has(sec.id)) continue;
     for (const w of sec.words || []) {
-      list.push({
-        ...w,
-        sectionId: sec.id,
-        sectionTitle: sec.title,
-        _bookBaseUrl: getBookBaseUrl(book.id),
-      });
+      list.push(
+        normalizeQueueItem(
+          {
+            ...w,
+            sectionId: sec.id,
+            sectionTitle: sec.title,
+          },
+          book.id,
+          book.title
+        )
+      );
     }
   }
   return list;
@@ -298,6 +414,8 @@ function renderBookSetup() {
   const selectedWords = getSelectedWords(book);
   const effectiveCount = s.limitCount > 0 ? Math.min(selectedWords.length, s.limitCount) : selectedWords.length;
   const estSec = estimateSessionSeconds(selectedWords, s);
+  const allBookWordIds = (book.sections || []).flatMap((sec) => (sec.words || []).map((w) => w.id));
+  const bookSummary = store.getSectionSummary(book.id, allBookWordIds);
   const bookMistakes = store.getMistakeList(book.id);
   const tree = buildSectionTree(book.sections || []);
   const hasCategories = (book.sections || []).some((sec) => sec.category);
@@ -305,7 +423,8 @@ function renderBookSetup() {
   const renderLeafItem = (sec, compact = false) => {
     const checked = state.selectedSectionIds.has(sec.id);
     const st = store.getSectionStat(book.id, sec.id);
-    const secMistakes = bookMistakes.filter((m) => m.sectionId === sec.id).length;
+    const secWordIds = (sec.words || []).map((w) => w.id);
+    const secSummary = store.getSectionSummary(book.id, secWordIds);
     const statText = st ? `已练 ${st.sessions} 次 · 最近 ${st.lastAccuracy}%` : '尚未听写';
     const isExt = isExpandedSection(sec);
     const labelText = compact ? sec.category || sec.title : sec.title;
@@ -314,14 +433,24 @@ function renderBookSetup() {
         ? `<span class="chip ${isExt ? 'warm' : 'accent'}">${isExt ? '拓展' : '核心'}</span>`
         : '';
 
+    const rightBadge =
+      secSummary.red > 0
+        ? `<span class="chip danger">红 ${secSummary.red}</span>`
+        : secSummary.yellow > 0
+          ? `<span class="tier-pill yellow">黄 ${secSummary.yellow}</span>`
+          : secSummary.tracked > 0
+            ? `<span class="tier-pill ${secSummary.blue === secWordIds.length ? 'blue' : 'green'}">${secSummary.blue + secSummary.green}/${secWordIds.length}</span>`
+            : `<span class="chip">${sec.words.length} 词</span>`;
+
     return `
       <label class="${compact ? 'tree-cat-item' : 'section-item'} ${checked ? 'selected' : ''}">
         <input type="checkbox" data-sec-id="${escapeHtml(sec.id)}" ${checked ? 'checked' : ''} />
         <div class="section-meta">
           <strong class="cat-title-row">${catPill}<span>${escapeHtml(labelText)}</span></strong>
           <small>${sec.words.length} 词 · ${statText}</small>
+          ${secSummary.tracked > 0 ? `<div style="margin-top:6px;">${renderMasteryBar(secSummary, { size: 'sm', showLegend: false })}</div>` : ''}
         </div>
-        ${secMistakes > 0 ? `<span class="chip danger">错 ${secMistakes}</span>` : `<span class="chip">${sec.words.length} 词</span>`}
+        ${rightBadge}
       </label>
     `;
   };
@@ -331,7 +460,8 @@ function renderBookSetup() {
     selectorHtml = `<div class="tree-root">${tree
       .map((unitNode) => {
         const unitCollapsed = state.collapsedUnits.has(unitNode.name);
-        const unitTotalWords = unitNode.sections.reduce((acc, item) => acc + item.words.length, 0);
+        const unitWordIds = unitNode.sections.flatMap((item) => (item.words || []).map((w) => w.id));
+        const unitSummary = store.getSectionSummary(book.id, unitWordIds);
         const unitSelectedCount = unitNode.sections.filter((item) => state.selectedSectionIds.has(item.id)).length;
         const unitAllChecked = unitSelectedCount === unitNode.sections.length && unitNode.sections.length > 0;
         const unitPartial = unitSelectedCount > 0 && !unitAllChecked;
@@ -339,7 +469,8 @@ function renderBookSetup() {
         const lessonsHtml = unitNode.lessons
           .map((lessonNode) => {
             const lessonCollapsed = state.collapsedLessons.has(lessonNode.key);
-            const lessonWords = lessonNode.sections.reduce((acc, item) => acc + item.words.length, 0);
+            const lessonWordIds = lessonNode.sections.flatMap((item) => (item.words || []).map((w) => w.id));
+            const lessonSummary = store.getSectionSummary(book.id, lessonWordIds);
             const lessonSelectedCount = lessonNode.sections.filter((item) => state.selectedSectionIds.has(item.id)).length;
             const lessonAllChecked = lessonSelectedCount === lessonNode.sections.length && lessonNode.sections.length > 0;
             const lessonPartial = lessonSelectedCount > 0 && !lessonAllChecked;
@@ -357,7 +488,10 @@ function renderBookSetup() {
                   <button class="tree-toggle-btn" type="button" data-collapse-lesson="${escapeHtml(lessonNode.key)}">
                     <span class="tree-chevron">${lessonCollapsed ? '▸' : '▾'}</span>
                     <strong class="tree-lesson-name">${escapeHtml(lessonNode.name)}</strong>
-                    <span class="tree-count">${lessonWords} 词</span>
+                    <span class="tree-meta-right">
+                      ${lessonSummary.red > 0 ? `<span class="tier-pill red">红 ${lessonSummary.red}</span>` : ''}
+                      <span class="tree-count">${lessonWordIds.length} 词</span>
+                    </span>
                   </button>
                 </div>
                 ${
@@ -387,7 +521,10 @@ function renderBookSetup() {
               <button class="tree-toggle-btn" type="button" data-collapse-unit="${escapeHtml(unitNode.name)}">
                 <span class="tree-chevron">${unitCollapsed ? '▸' : '▾'}</span>
                 <strong class="tree-unit-name">${escapeHtml(unitNode.name)}</strong>
-                <span class="tree-count">${unitNode.lessons.length ? `${unitNode.lessons.length} 课 · ` : ''}${unitTotalWords} 词</span>
+                <span class="tree-meta-right">
+                  ${unitSummary.tracked > 0 ? `<span class="tier-pill green">已听 ${unitSummary.tracked}/${unitWordIds.length}</span>` : ''}
+                  <span class="tree-count">${unitNode.lessons.length ? `${unitNode.lessons.length} 课 · ` : ''}${unitWordIds.length} 词</span>
+                </span>
               </button>
             </div>
             ${unitCollapsed ? '' : `<div class="tree-unit-body">${lessonsHtml}${directHtml}</div>`}
@@ -406,10 +543,18 @@ function renderBookSetup() {
   appRoot.innerHTML = `
     <button class="back-link" type="button" id="backHomeBtn">← 返回书架</button>
     <section class="page-header">
-      <div>
+      <div style="flex:1; min-width: 240px;">
         <h1 class="page-title">${escapeHtml(book.title)}</h1>
         <p class="page-subtitle">${escapeHtml(book.subtitle || book.sourceNote || '')}</p>
+        ${bookSummary.tracked > 0 ? `<div style="margin-top: 12px; max-width: 520px;">${renderMasteryBar(bookSummary)}</div>` : ''}
       </div>
+      ${
+        bookSummary.tracked > 0
+          ? `<button class="btn ${bookSummary.dueTotal > 0 ? 'btn-warm' : 'btn-secondary'}" type="button" id="bookSmartReviewBtn">
+              本书智能复习${bookSummary.dueTotal > 0 ? ` (${bookSummary.dueTotal} 到期)` : ''}
+            </button>`
+          : ''
+      }
     </section>
 
     <div class="setup-grid">
@@ -498,7 +643,7 @@ function renderBookSetup() {
             <div class="setting-label">
               <span>题量抽考</span>
             </div>
-            <div class="segmented" data-setting="limitCount">
+            <div class="segmented segmented-wrap" data-setting="limitCount">
               <button type="button" class="seg-btn ${s.limitCount === 0 ? 'active' : ''}" data-val="0">全部</button>
               <button type="button" class="seg-btn ${s.limitCount === 10 ? 'active' : ''}" data-val="10">抽 10 词</button>
               <button type="button" class="seg-btn ${s.limitCount === 20 ? 'active' : ''}" data-val="20">抽 20 词</button>
@@ -510,7 +655,7 @@ function renderBookSetup() {
             <div class="setting-label">
               <span>听写时屏幕提示</span>
             </div>
-            <div class="segmented" data-setting="hintMode">
+            <div class="segmented segmented-wrap" data-setting="hintMode">
               <button type="button" class="seg-btn ${s.hintMode === 'confusable' ? 'active' : ''}" data-val="confusable">仅同音词</button>
               <button type="button" class="seg-btn ${s.hintMode === 'none' ? 'active' : ''}" data-val="none">纯盲写</button>
               <button type="button" class="seg-btn ${s.hintMode === 'pos' ? 'active' : ''}" data-val="pos">仅词性</button>
@@ -544,7 +689,7 @@ function renderBookSetup() {
           </button>
           ${
             bookMistakes.length > 0
-              ? `<button class="btn btn-secondary" type="button" id="startBookMistakesBtn">只听本书错词（${bookMistakes.length} 词乱序）</button>`
+              ? `<button class="btn btn-secondary" type="button" id="startBookMistakesBtn">只听本书红词（${bookMistakes.length} 词乱序）</button>`
               : ''
           }
         </div>
@@ -554,6 +699,12 @@ function renderBookSetup() {
 
   document.getElementById('backHomeBtn')?.addEventListener('click', () => {
     state.view = 'home';
+    render();
+  });
+
+  document.getElementById('bookSmartReviewBtn')?.addEventListener('click', () => {
+    state.smartReviewBookId = book.id;
+    state.view = 'smart_review';
     render();
   });
 
@@ -573,7 +724,6 @@ function renderBookSetup() {
     renderBookSetup();
   });
 
-  // Apply indeterminate visual state to partial unit/lesson checkboxes
   appRoot.querySelectorAll('[data-partial="1"]').forEach((cb) => {
     cb.indeterminate = true;
   });
@@ -674,25 +824,21 @@ function renderBookSetup() {
       bookBaseUrl: getBookBaseUrl(book.id),
       sectionIds: Array.from(state.selectedSectionIds),
       label: secTitles.length === 1 ? secTitles[0] : `${book.title}（${secTitles.length} 节联考）`,
-      isMistakeDrill: false,
+      mode: 'section',
+      returnView: 'book',
     });
   });
 
   document.getElementById('startBookMistakesBtn')?.addEventListener('click', () => {
-    const queue = shuffleArray(
-      bookMistakes.map((m) => ({
-        ...m,
-        id: m.wordId || m.id,
-        _bookBaseUrl: getBookBaseUrl(m.bookId),
-      }))
-    );
+    const queue = shuffleArray(bookMistakes.map((m) => normalizeQueueItem(m, m.bookId, m.bookTitle)));
     launchDictation(queue, {
       bookId: book.id,
       bookTitle: book.title,
       bookBaseUrl: getBookBaseUrl(book.id),
       sectionIds: [],
-      label: `${book.title} · 错词专项`,
-      isMistakeDrill: true,
+      label: `${book.title} · 红词专项`,
+      mode: 'memory_drill',
+      returnView: 'book',
     });
   });
 }
@@ -702,13 +848,13 @@ function launchDictation(queue, context) {
     showToast('没有可听写的单词');
     return;
   }
-  // Synchronously unlock audio inside click gesture for mobile browsers
+  const normalized = queue.map((item) => normalizeQueueItem(item, context.bookId, context.bookTitle));
   audio.unlock();
   state.sessionContext = context;
   state.peeking = false;
   state.view = 'dictation';
   renderDictationShell();
-  engine.start(queue, context.bookBaseUrl, state.settings);
+  engine.start(normalized, context.bookBaseUrl || '', state.settings);
 }
 
 // ==========================================
@@ -721,7 +867,7 @@ function renderDictationShell() {
     <div class="player-shell">
       <div class="player-topbar">
         <button class="btn btn-ghost" type="button" id="exitDictationBtn">← 退出</button>
-        <span class="chip accent">${state.settings.accent === 'uk' ? '英音 UK' : '美音 US'} · ${state.settings.shuffle ? '乱序' : '原序'}</span>
+        <span class="chip accent">${state.settings.accent === 'uk' ? '英音 UK' : '美音 US'} · ${ctx?.mode === 'smart_review' ? '智能混抽' : state.settings.shuffle ? '乱序' : '原序'}</span>
         <button class="btn btn-ghost" type="button" id="finishEarlyBtn">提前对答案</button>
       </div>
 
@@ -768,7 +914,7 @@ function renderDictationShell() {
         <div class="controls-secondary">
           <button class="ctrl-btn" type="button" id="replayWordBtn">🔊 重读</button>
           <button class="ctrl-btn" type="button" id="peekWordBtn">👁 长按偷看</button>
-          <button class="ctrl-btn" type="button" id="flagWordBtn">☆ 标星</button>
+          <button class="ctrl-btn" type="button" id="flagWordBtn">☆ 犹豫标星</button>
         </div>
       </section>
 
@@ -776,7 +922,7 @@ function renderDictationShell() {
         <span><kbd>Space</kbd> 暂停 / 继续</span>
         <span><kbd>R</kbd> 重读</span>
         <span><kbd>←</kbd> <kbd>→</kbd> 切题</span>
-        <span><kbd>M</kbd> 标星</span>
+        <span><kbd>M</kbd> 犹豫标星</span>
         <span>长按 <kbd>P</kbd> 偷看</span>
       </div>
     </div>
@@ -784,7 +930,7 @@ function renderDictationShell() {
 
   document.getElementById('exitDictationBtn')?.addEventListener('click', () => {
     engine.stop();
-    state.view = state.activeBook ? 'book' : 'home';
+    state.view = ctx?.returnView || (state.activeBook ? 'book' : 'home');
     render();
   });
 
@@ -839,7 +985,7 @@ function updateHintBox(snap) {
   } else if (mode === 'confusable' && /同音|辨析|易混|homophone/i.test(item.note || '')) {
     box.innerHTML = `<span class="hint-detail">同音词提示：<strong>${escapeHtml(item.pos || '')} ${escapeHtml(item.meaning || '')}</strong></span>`;
   } else {
-    box.innerHTML = `<span class="hint-muted">盲写模式 · 听音手写，长按下方「偷看」可核对当前词</span>`;
+    box.innerHTML = `<span class="hint-muted">盲写模式 · 拿不准可按「犹豫标星」，长按「偷看」核对</span>`;
   }
 }
 
@@ -857,8 +1003,10 @@ function updateDictationStage(snap) {
   if (!counterEl || !snap.currentItem) return;
 
   counterEl.textContent = `${snap.index + 1} / ${snap.total}`;
-  if (snap.currentItem.sectionTitle && secLabelEl) {
-    secLabelEl.textContent = snap.currentItem.sectionTitle;
+  if (secLabelEl) {
+    const mem = store.getWordMemory(snap.currentItem.bookId, snap.currentItem.wordId || snap.currentItem.id);
+    const tierTag = mem ? `${formatTierBadge(mem)} · ` : '';
+    secLabelEl.textContent = `${tierTag}${snap.currentItem.sectionTitle || state.sessionContext?.label || ''}`;
   }
   const pct = snap.total > 0 ? ((snap.index + (snap.phase === 'writing' ? 0.5 : 0.15)) / snap.total) * 100 : 0;
   progressFill.style.width = `${Math.min(100, pct).toFixed(1)}%`;
@@ -867,7 +1015,7 @@ function updateDictationStage(snap) {
     pauseBtn.textContent = snap.phase === 'paused' ? '▶ 继续' : '⏸ 暂停';
   }
   if (flagBtn) {
-    flagBtn.textContent = snap.isFlagged ? '★ 已标星' : '☆ 标星';
+    flagBtn.textContent = snap.isFlagged ? '★ 已标犹豫' : '☆ 犹豫标星';
     flagBtn.classList.toggle('active-flag', snap.isFlagged);
   }
 
@@ -918,23 +1066,124 @@ function updateCountdownRing(remainingMs, totalMs, progress) {
 }
 
 // ==========================================
-// Ordered Review Answer Sheet
+// Ordered Review Answer Sheet & SRS Commit
 // ==========================================
 
 function openReview(result) {
+  const snapshots = new Map();
+  const normalizedQueue = result.queue.map((item) =>
+    normalizeQueueItem(item, state.sessionContext?.bookId, state.sessionContext?.bookTitle)
+  );
+  for (const item of normalizedQueue) {
+    const key = getItemKey(item);
+    const existing = store.getWordMemory(item.bookId, item.wordId);
+    snapshots.set(key, existing ? JSON.parse(JSON.stringify(existing)) : null);
+  }
+
   state.lastReview = {
-    queue: result.queue,
-    flaggedIds: result.flaggedIds,
-    wrongIds: new Set(),
+    queue: normalizedQueue,
+    flaggedKeys: new Set(result.flaggedIds || []),
+    wrongKeys: new Set(),
+    preCommitSnapshots: snapshots,
+    committed: false,
+    commitNow: 0,
+    commitReport: null,
     durationSec: result.durationSec,
     context: state.sessionContext,
   };
   state.view = 'review';
-  // Record initial 100% session (updated live whenever user marks wrong words)
-  if (state.sessionContext && !state.sessionContext.isMistakeDrill && state.sessionContext.sectionIds?.length) {
-    store.recordSectionPractice(state.sessionContext.bookId, state.sessionContext.sectionIds, 100);
-  }
   render();
+}
+
+function getReviewItemGrade(rev, key) {
+  if (rev.wrongKeys.has(key)) return 'again';
+  if (rev.flaggedKeys.has(key)) return 'hard';
+  return 'good';
+}
+
+function recomputeReviewCounters(rev, nowTs) {
+  const counters = {
+    total: rev.queue.length,
+    right: 0,
+    wrong: 0,
+    hesitant: 0,
+    unseenToGreen: 0,
+    redToYellow: 0,
+    yellowAdvance: 0,
+    yellowToGreen: 0,
+    greenToBlue: 0,
+    droppedToRed: 0,
+    earlyPractice: 0,
+    stayedBlue: 0,
+  };
+  for (const item of rev.queue) {
+    const key = getItemKey(item);
+    const grade = getReviewItemGrade(rev, key);
+    const prev = rev.preCommitSnapshots.get(key) || null;
+    const { transition } = evaluateWordReview(prev, grade, nowTs);
+    if (grade === 'again') {
+      counters.wrong += 1;
+      if (transition.fromTier !== 'red') counters.droppedToRed += 1;
+    } else {
+      counters.right += 1;
+      if (grade === 'hard') counters.hesitant += 1;
+      if (transition.earlyPractice) counters.earlyPractice += 1;
+      else if (transition.fromTier === 'unseen' && transition.toTier === 'green') counters.unseenToGreen += 1;
+      else if (transition.fromTier === 'red' && transition.toTier === 'yellow') counters.redToYellow += 1;
+      else if (transition.fromTier === 'yellow' && transition.toTier === 'yellow' && transition.promoted) counters.yellowAdvance += 1;
+      else if (transition.fromTier === 'yellow' && transition.toTier === 'green') counters.yellowToGreen += 1;
+      else if (transition.fromTier === 'green' && transition.toTier === 'blue') counters.greenToBlue += 1;
+      else if (transition.fromTier === 'blue' && transition.toTier === 'blue') counters.stayedBlue += 1;
+    }
+  }
+  return counters;
+}
+
+function commitCurrentReview({ silent = false } = {}) {
+  const rev = state.lastReview;
+  if (!rev || rev.committed) return;
+
+  const nowTs = Date.now();
+  const entries = rev.queue.map((item) => {
+    const key = getItemKey(item);
+    return {
+      key,
+      bookId: item.bookId,
+      bookTitle: item.bookTitle,
+      item,
+      grade: getReviewItemGrade(rev, key),
+      baseSnapshot: rev.preCommitSnapshots.get(key) || null,
+    };
+  });
+
+  const { counters } = store.commitSessionBatch(entries, { now: nowTs, recordHistory: true });
+  rev.committed = true;
+  rev.commitNow = nowTs;
+  rev.commitReport = counters;
+
+  const accuracy = rev.queue.length > 0 ? Math.round(((rev.queue.length - rev.wrongKeys.size) / rev.queue.length) * 100) : 100;
+  if (rev.context?.mode === 'section' && rev.context.sectionIds?.length) {
+    store.recordSectionPractice(rev.context.bookId, rev.context.sectionIds, accuracy);
+  }
+
+  updateGlobalBadges();
+  if (!silent) {
+    showToast('已保存批改结果并更新红/黄/绿/蓝记忆曲线');
+  }
+}
+
+function renderReportChips(counters) {
+  const chips = [];
+  if (counters.greenToBlue > 0) chips.push(`<span class="transition-pill blue">🟢→🔵 晋升真会 +${counters.greenToBlue}</span>`);
+  if (counters.yellowToGreen > 0) chips.push(`<span class="transition-pill green">🟡→🟢 错词转绿 +${counters.yellowToGreen}</span>`);
+  if (counters.unseenToGreen > 0) chips.push(`<span class="transition-pill green">⚪→🟢 新词掌握 +${counters.unseenToGreen}</span>`);
+  if (counters.yellowAdvance > 0) chips.push(`<span class="transition-pill yellow">🟡 升阶 2/3 +${counters.yellowAdvance}</span>`);
+  if (counters.redToYellow > 0) chips.push(`<span class="transition-pill yellow">🔴→🟡 错词初纠 +${counters.redToYellow}</span>`);
+  if (counters.stayedBlue > 0) chips.push(`<span class="transition-pill blue">🔵 蓝词稳固 ${counters.stayedBlue}</span>`);
+  if (counters.hesitant > 0) chips.push(`<span class="transition-pill yellow">★ 犹豫写对 ${counters.hesitant}</span>`);
+  if (counters.earlyPractice > 0) chips.push(`<span class="transition-pill muted">⏱ 提前巩固 ${counters.earlyPractice}</span>`);
+  if (counters.wrong > 0) chips.push(`<span class="transition-pill red">🔴 计入错词 ${counters.wrong}</span>`);
+  return chips.join('') || `<span class="transition-pill muted">已完成本轮核对</span>`;
 }
 
 function renderReview() {
@@ -945,25 +1194,54 @@ function renderReview() {
     return;
   }
 
+  const evalNow = rev.committed ? rev.commitNow : Date.now();
   const total = rev.queue.length;
-  const wrongCount = rev.wrongIds.size;
+  const wrongCount = rev.wrongKeys.size;
   const accuracy = total > 0 ? Math.round(((total - wrongCount) / total) * 100) : 100;
   const accent = state.settings.accent;
+  const liveCounters = rev.committed ? rev.commitReport : recomputeReviewCounters(rev, evalNow);
+
+  const reportBannerHtml = rev.committed
+    ? `
+      <section class="card report-card" id="reviewReportCard">
+        <div class="report-title">
+          <span>✅ 本轮颜色跃迁战报（已同步至艾宾浩斯记忆曲线）</span>
+          <small style="color: var(--ink-muted); font-weight: 600;">若发现漏改，仍可直接点击下方按钮修正</small>
+        </div>
+        <div class="report-chips">${renderReportChips(liveCounters)}</div>
+      </section>
+    `
+    : `
+      <section class="card report-card pending" id="reviewReportCard">
+        <div class="report-title">
+          <span>📝 待确认批改 · 预计本轮颜色变化</span>
+          <small style="color: var(--ink-muted); font-weight: 600;">只需把写错的词点「标错」，完成后点底部蓝色按钮保存</small>
+        </div>
+        <div class="report-chips">${renderReportChips(liveCounters)}</div>
+      </section>
+    `;
 
   const rowsHtml = rev.queue
     .map((item, idx) => {
-      const isWrong = rev.wrongIds.has(item.id);
-      const isFlagged = rev.flaggedIds.has(item.id);
+      const key = getItemKey(item);
+      const isWrong = rev.wrongKeys.has(key);
+      const isHesitant = !isWrong && rev.flaggedKeys.has(key);
+      const grade = getReviewItemGrade(rev, key);
+      const prevRec = rev.preCommitSnapshots.get(key) || null;
+      const { transition } = evaluateWordReview(prevRec, grade, evalNow);
+      const preview = formatTransitionPreview(transition);
+      const prevTierClass = prevRec?.tier || 'unseen';
       const ipa = accent === 'uk' ? item.phonetic_uk || item.phonetic_us : item.phonetic_us || item.phonetic_uk;
 
       return `
-        <div class="answer-row ${isWrong ? 'is-wrong' : ''}" data-row-id="${escapeHtml(item.id)}">
+        <div class="answer-row ${isWrong ? 'is-wrong' : isHesitant ? 'is-hesitant' : ''}" data-row-key="${escapeHtml(key)}">
           <span class="answer-index">${idx + 1}</span>
           <div class="answer-body">
             <div class="answer-head">
               <span class="answer-word">${escapeHtml(item.word)}</span>
               ${ipa ? `<span class="answer-ipa">${escapeHtml(ipa)}</span>` : ''}
-              ${isFlagged ? `<span class="chip warm">★ 听写时标星</span>` : ''}
+              <span class="tier-pill ${prevTierClass}">${escapeHtml(formatTierBadge(prevRec))}</span>
+              <span class="transition-pill ${preview.kind}" data-preview-pill="${escapeHtml(key)}">${escapeHtml(preview.text)}</span>
             </div>
             <div class="answer-meaning">
               ${item.pos ? `<strong>${escapeHtml(item.pos)}</strong> ` : ''}${escapeHtml(item.meaning || '')}
@@ -972,7 +1250,15 @@ function renderReview() {
           </div>
           <div class="answer-actions">
             <button class="icon-btn" type="button" data-play-idx="${idx}" title="再听一遍发音" aria-label="再听一遍发音">🔊</button>
-            <button class="wrong-toggle ${isWrong ? 'marked' : ''}" type="button" data-toggle-wrong="${escapeHtml(item.id)}">
+            <button
+              class="hesitant-toggle ${rev.flaggedKeys.has(key) && !isWrong ? 'active' : ''}"
+              type="button"
+              data-toggle-hesitant="${escapeHtml(key)}"
+              title="写对了但有犹豫/重听多次：保级不跌红，暂缓升阶"
+            >
+              ${rev.flaggedKeys.has(key) && !isWrong ? '★ 犹豫' : '☆ 犹豫'}
+            </button>
+            <button class="wrong-toggle ${isWrong ? 'marked' : ''}" type="button" data-toggle-wrong="${escapeHtml(key)}">
               ${isWrong ? '已标错' : '标错'}
             </button>
           </div>
@@ -981,15 +1267,35 @@ function renderReview() {
     })
     .join('');
 
+  const rightStickyActions = rev.committed
+    ? `
+      <button class="btn btn-secondary" type="button" id="replayAllShuffleBtn">再来一轮（新乱序）</button>
+      ${
+        wrongCount > 0
+          ? `<button class="btn btn-warm" type="button" id="drillWrongBtn">仅重听本次错词 (<span id="drillWrongCount">${wrongCount}</span>)</button>`
+          : `<button class="btn btn-primary" type="button" id="goSmartReviewAfterBtn">进入智能复习</button>`
+      }
+    `
+    : `
+      ${
+        wrongCount > 0
+          ? `<button class="btn btn-warm" type="button" id="drillWrongBtn">保存并重听错词 (<span id="drillWrongCount">${wrongCount}</span>)</button>`
+          : ''
+      }
+      <button class="btn btn-primary" type="button" id="commitReviewBtn">确认批改并更新记忆曲线</button>
+    `;
+
   appRoot.innerHTML = `
     <section class="page-header">
       <div>
         <h1 class="page-title">本次听写核对单</h1>
         <p class="page-subtitle">
-          ${escapeHtml(rev.context?.label || '')} · 严格按刚才播报的 <strong>1 ~ ${total}</strong> 顺序排列，直接对照纸面批改，写错的点「标错」自动入错词本。
+          ${escapeHtml(rev.context?.label || '')} · 严格按刚才播报的 <strong>1 ~ ${total}</strong> 顺序排列；未标错的词默认按「写对」计入记忆曲线。
         </p>
       </div>
     </section>
+
+    ${reportBannerHtml}
 
     <section class="card review-summary">
       <div class="stat-box">
@@ -1016,14 +1322,9 @@ function renderReview() {
       <div class="sticky-bar-inner">
         <div class="sticky-actions">
           <button class="btn btn-secondary" type="button" id="copySheetBtn">复制核对单</button>
-          <button class="btn btn-secondary" type="button" id="reviewBackBtn">返回选节</button>
+          <button class="btn btn-secondary" type="button" id="reviewBackBtn">返回</button>
         </div>
-        <div class="sticky-actions">
-          <button class="btn btn-secondary" type="button" id="replayAllShuffleBtn">再来一轮（新乱序）</button>
-          <button class="btn btn-warm" type="button" id="drillWrongBtn" ${wrongCount === 0 ? 'disabled' : ''}>
-            仅重听本次错词 (<span id="drillWrongCount">${wrongCount}</span>)
-          </button>
-        </div>
+        <div class="sticky-actions">${rightStickyActions}</div>
       </div>
     </div>
   `;
@@ -1033,7 +1334,7 @@ function renderReview() {
       audio.unlock();
       const item = rev.queue[Number(btn.dataset.playIdx)];
       if (item) {
-        audio.playWord(item, rev.context?.bookBaseUrl || '', {
+        audio.playWord(item, item._bookBaseUrl || rev.context?.bookBaseUrl || '', {
           accent: state.settings.accent,
           rate: state.settings.rate,
         });
@@ -1041,57 +1342,60 @@ function renderReview() {
     });
   });
 
-  appRoot.querySelectorAll('[data-toggle-wrong]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const wid = btn.dataset.toggleWrong;
-      const item = rev.queue.find((w) => w.id === wid);
-      if (!item) return;
+  const handleGradeChange = (key) => {
+    const item = rev.queue.find((w) => getItemKey(w) === key);
+    if (!item) return;
 
-      const bookId = item.bookId || rev.context?.bookId || 'default';
-      const bookTitle = item.bookTitle || rev.context?.bookTitle || bookId;
-      const row = btn.closest('.answer-row');
+    if (rev.committed) {
+      const grade = getReviewItemGrade(rev, key);
+      const snapshot = rev.preCommitSnapshots.get(key) || null;
+      store.regradeWordFromSnapshot(item.bookId, item.bookTitle, item, grade, snapshot, rev.commitNow);
+      rev.commitReport = recomputeReviewCounters(rev, rev.commitNow);
 
-      if (rev.wrongIds.has(wid)) {
-        rev.wrongIds.delete(wid);
-        btn.classList.remove('marked');
-        btn.textContent = '标错';
-        row?.classList.remove('is-wrong');
-        // Note: only remove from mistake book if user just toggled it off here
-        store.unmarkWrong(bookId, wid);
-      } else {
-        rev.wrongIds.add(wid);
-        btn.classList.add('marked');
-        btn.textContent = '已标错';
-        row?.classList.add('is-wrong');
-        store.markWrong(bookId, bookTitle, item);
-      }
-
-      const newWrong = rev.wrongIds.size;
-      const newAcc = total > 0 ? Math.round(((total - newWrong) / total) * 100) : 100;
-      const accEl = document.getElementById('reviewAccuracyVal');
-      const wrongEl = document.getElementById('reviewWrongVal');
-      const drillBtn = document.getElementById('drillWrongBtn');
-      const drillCount = document.getElementById('drillWrongCount');
-
-      if (accEl) accEl.textContent = `${newAcc}%`;
-      if (wrongEl) {
-        wrongEl.textContent = String(newWrong);
-        wrongEl.classList.toggle('danger-text', newWrong > 0);
-      }
-      if (drillBtn) drillBtn.disabled = newWrong === 0;
-      if (drillCount) drillCount.textContent = String(newWrong);
-      if (rev.context && !rev.context.isMistakeDrill && rev.context.sectionIds?.length) {
+      const newAcc = total > 0 ? Math.round(((total - rev.wrongKeys.size) / total) * 100) : 100;
+      if (rev.context?.mode === 'section' && rev.context.sectionIds?.length) {
         store.updateLastAccuracy(rev.context.bookId, rev.context.sectionIds, newAcc);
       }
       updateGlobalBadges();
+    }
+    renderReview();
+  };
+
+  appRoot.querySelectorAll('[data-toggle-wrong]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.toggleWrong;
+      if (rev.wrongKeys.has(key)) rev.wrongKeys.delete(key);
+      else rev.wrongKeys.add(key);
+      handleGradeChange(key);
     });
   });
 
+  appRoot.querySelectorAll('[data-toggle-hesitant]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.toggleHesitant;
+      if (rev.wrongKeys.has(key)) {
+        rev.wrongKeys.delete(key);
+        rev.flaggedKeys.add(key);
+      } else if (rev.flaggedKeys.has(key)) {
+        rev.flaggedKeys.delete(key);
+      } else {
+        rev.flaggedKeys.add(key);
+      }
+      handleGradeChange(key);
+    });
+  });
+
+  document.getElementById('commitReviewBtn')?.addEventListener('click', () => {
+    commitCurrentReview();
+    renderReview();
+  });
+
   document.getElementById('copySheetBtn')?.addEventListener('click', async () => {
-    const lines = rev.queue.map(
-      (item, i) =>
-        `${i + 1}. ${item.word}${rev.wrongIds.has(item.id) ? ' [错]' : ''}  ${item.pos || ''} ${item.meaning || ''}`.trim()
-    );
+    const lines = rev.queue.map((item, i) => {
+      const key = getItemKey(item);
+      const tag = rev.wrongKeys.has(key) ? ' [错]' : rev.flaggedKeys.has(key) ? ' [犹豫]' : '';
+      return `${i + 1}. ${item.word}${tag}  ${item.pos || ''} ${item.meaning || ''}`.trim();
+    });
     try {
       await navigator.clipboard.writeText(lines.join('\n'));
       showToast('已复制按序号排列的核对单');
@@ -1101,90 +1405,433 @@ function renderReview() {
   });
 
   document.getElementById('reviewBackBtn')?.addEventListener('click', () => {
-    state.view = state.activeBook ? 'book' : 'home';
+    if (!rev.committed) {
+      const discard = window.confirm('本次批改结果尚未保存到红/黄/绿/蓝记忆曲线。\n点击「确定」直接返回并放弃保存；点击「取消」留在当前页先点保存。');
+      if (!discard) return;
+    }
+    state.view = rev.context?.returnView || (state.activeBook ? 'book' : 'home');
     render();
   });
 
   document.getElementById('replayAllShuffleBtn')?.addEventListener('click', () => {
-    const nextQueue = shuffleArray(rev.queue);
-    launchDictation(nextQueue, rev.context);
+    if (!rev.committed) commitCurrentReview({ silent: true });
+    launchDictation(shuffleArray(rev.queue), rev.context);
   });
 
   document.getElementById('drillWrongBtn')?.addEventListener('click', () => {
-    const wrongWords = rev.queue.filter((w) => rev.wrongIds.has(w.id));
+    if (!rev.committed) {
+      commitCurrentReview({ silent: true });
+      showToast('已保存本轮记忆曲线，开始重听错词');
+    }
+    const wrongWords = rev.queue.filter((w) => rev.wrongKeys.has(getItemKey(w)));
     if (!wrongWords.length) return;
     launchDictation(shuffleArray(wrongWords), {
       ...rev.context,
       label: `${rev.context?.label || ''} · 错词重听`,
-      isMistakeDrill: true,
+      mode: 'memory_drill',
+      sectionIds: [],
+    });
+  });
+
+  document.getElementById('goSmartReviewAfterBtn')?.addEventListener('click', () => {
+    state.smartReviewBookId = rev.context?.bookId && rev.context.bookId !== 'smart_review' ? rev.context.bookId : 'all';
+    state.view = 'smart_review';
+    render();
+  });
+}
+
+// ==========================================
+// Smart Review Studio (Ebbinghaus x FSRS)
+// ==========================================
+
+function renderSmartReview() {
+  const allTracked = store.getMemoryList();
+  const bookMap = new Map();
+  for (const rec of allTracked) {
+    if (!bookMap.has(rec.bookId)) {
+      bookMap.set(rec.bookId, getBookTitleById(rec.bookId));
+    }
+  }
+
+  if (state.smartReviewBookId !== 'all' && !bookMap.has(state.smartReviewBookId)) {
+    state.smartReviewBookId = 'all';
+  }
+  const scopeBookId = state.smartReviewBookId;
+  const scopedRecords = scopeBookId === 'all' ? allTracked : allTracked.filter((r) => r.bookId === scopeBookId);
+  const now = Date.now();
+  const summary = store.getSummary({ bookId: scopeBookId === 'all' ? null : scopeBookId, now });
+  const todayHist = store.getTodayHistory(now);
+
+  const batchSize = state.settings.reviewBatchSize ?? 50;
+  const cramMode = Boolean(state.settings.reviewCramMode);
+  const preview = buildSmartReviewQueue(scopedRecords, {
+    targetCount: batchSize,
+    cramMode,
+    now,
+    shuffle: false,
+  });
+
+  const bd = preview.breakdown;
+  const previewCount = preview.selected.length;
+  const previewBarSummary = {
+    blue: bd.blue,
+    green: bd.green,
+    yellow: bd.yellow,
+    red: bd.red,
+    unseen: 0,
+  };
+
+  const todayAccuracy = todayHist.reviewed > 0 ? Math.round((todayHist.right / todayHist.reviewed) * 100) : 0;
+
+  const bookScopeHtml =
+    bookMap.size > 1
+      ? `
+        <div class="setting-group">
+          <div class="setting-label"><span>词书范围</span></div>
+          <div class="filter-tabs" style="margin-bottom:0;">
+            <button type="button" class="filter-tab ${scopeBookId === 'all' ? 'active' : ''}" data-sr-book="all">
+              全部词库 (${allTracked.length})
+            </button>
+            ${Array.from(bookMap.entries())
+              .map(([bid, title]) => {
+                const cnt = allTracked.filter((r) => r.bookId === bid).length;
+                return `
+                  <button type="button" class="filter-tab ${scopeBookId === bid ? 'active' : ''}" data-sr-book="${escapeHtml(bid)}">
+                    ${escapeHtml(title)} (${cnt})
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+      `
+      : '';
+
+  const previewSectionHtml =
+    allTracked.length === 0
+      ? `
+        <div class="card empty-state">
+          <h3>还没有听写记忆记录</h3>
+          <p>先回到书架选一节词开始听写并完成批改，系统会自动为每个词建立红/黄/绿/蓝艾宾浩斯复习计划。</p>
+          <div style="margin-top: 16px;">
+            <button class="btn btn-primary" type="button" id="srGoHomeBtn">去书架选节听写</button>
+          </div>
+        </div>
+      `
+      : `
+        <section class="card review-studio-panel">
+          ${bookScopeHtml}
+
+          <div class="setting-group">
+            <div class="setting-label">
+              <span>本轮目标题量</span>
+              <span class="setting-value">${batchSize === 'due' ? '全部今日到期词' : `默认 ${batchSize} 词`}</span>
+            </div>
+            <div class="segmented segmented-wrap" id="srBatchSizeGroup">
+              <button type="button" class="seg-btn ${batchSize === 20 ? 'active' : ''}" data-sr-size="20">20 词</button>
+              <button type="button" class="seg-btn ${batchSize === 30 ? 'active' : ''}" data-sr-size="30">30 词</button>
+              <button type="button" class="seg-btn ${batchSize === 50 ? 'active' : ''}" data-sr-size="50">50 词（推荐）</button>
+              <button type="button" class="seg-btn ${batchSize === 'due' ? 'active' : ''}" data-sr-size="due">仅今日到期 (${summary.dueTotal})</button>
+            </div>
+          </div>
+
+          <label class="toggle-row">
+            <span>
+              考前突击模式（提前加练未到期词）
+              <small>关闭时严格只抽今日到期词；开启后若到期词不足目标题量，自动按遗忘风险从高到低补抽黄/绿/蓝词（仍守跨天晋级规则防虚高）</small>
+            </span>
+            <input class="switch" type="checkbox" id="srCramToggle" ${cramMode ? 'checked' : ''} ${batchSize === 'due' ? 'disabled' : ''} />
+          </label>
+
+          <div class="bucket-preview-box">
+            <div class="bucket-preview-head">
+              <span>本次四桶动态配比预览</span>
+              <span class="setting-value">${previewCount} 词${bd.cramCount > 0 ? `（到期 ${bd.dueCount} + 突击 ${bd.cramCount}）` : `（全部到期）`}</span>
+            </div>
+            ${
+              previewCount > 0
+                ? `
+                  ${renderMasteryBar(previewBarSummary, { size: 'lg', showLegend: true, compact: true })}
+                  <div class="summary-note">
+                    <span>四桶凑齐后会进行 <strong>Fisher-Yates 真乱序</strong> 交错播报</span>
+                    <span>预计约 <strong>${formatDuration(estimateSessionSeconds(preview.selected.map((r) => r.meta), { ...state.settings, limitCount: 0 }))}</strong></span>
+                  </div>
+                `
+                : `
+                  <div class="summary-note" style="color: var(--tier-green); font-weight: 700;">
+                    <span>🎉 当前范围今日到期词已全部清零！如需继续刷词，可打开上方「考前突击模式」。</span>
+                  </div>
+                `
+            }
+          </div>
+
+          ${
+            previewCount > 0
+              ? `
+                <button class="btn btn-primary btn-lg" type="button" id="startSmartReviewBtn">
+                  开始智能混合听写（真乱序 · ${previewCount} 词）
+                </button>
+              `
+              : `
+                <button class="btn btn-warm btn-lg" type="button" id="enableCramQuickBtn">
+                  开启「考前突击」提前加练（最多 ${batchSize === 'due' ? 50 : batchSize} 词）
+                </button>
+              `
+          }
+        </section>
+      `;
+
+  appRoot.innerHTML = `
+    <button class="back-link" type="button" id="srBackBtn">← 返回书架</button>
+    <section class="page-header">
+      <div>
+        <h1 class="page-title">智能复习 · 艾宾浩斯 × FSRS</h1>
+        <p class="page-subtitle">自动按 FSRS 记忆可提取概率 R(t) 从红、黄、绿、蓝四桶动态配比抽词，真乱序交错听写。</p>
+      </div>
+      ${
+        todayHist.reviewed > 0
+          ? `<span class="chip ok">今日已听 ${todayHist.reviewed} 词 · 正确率 ${todayAccuracy}% · 晋级 ${todayHist.promoted}</span>`
+          : ''
+      }
+    </section>
+
+    <div class="tier-cards-grid">
+      <button type="button" class="tier-stat-card red" data-open-tier="red">
+        <div class="tier-stat-head"><span>🔴 错词本</span><span>到期 ${summary.dueRed}</span></div>
+        <div class="tier-stat-num">${summary.red}</div>
+        <div class="tier-stat-sub">写对 1 次进入黄 1/3${summary.leech > 0 ? ` · 顽固词 ${summary.leech}` : ''}</div>
+      </button>
+
+      <button type="button" class="tier-stat-card yellow" data-open-tier="yellow">
+        <div class="tier-stat-head"><span>🟡 巩固中</span><span>到期 ${summary.dueYellow}</span></div>
+        <div class="tier-stat-num">${summary.yellow}</div>
+        <div class="tier-stat-sub">跨天再过 2 阶（+1天→+3天）变绿</div>
+      </button>
+
+      <button type="button" class="tier-stat-card green" data-open-tier="green">
+        <div class="tier-stat-head"><span>🟢 已掌握</span><span>到期 ${summary.dueGreen}</span></div>
+        <div class="tier-stat-num">${summary.green}</div>
+        <div class="tier-stat-sub">隔 ≥3 天复查写对升蓝，错则回红</div>
+      </button>
+
+      <button type="button" class="tier-stat-card blue" data-open-tier="blue">
+        <div class="tier-stat-head"><span>🔵 真会了</span><span>到期 ${summary.dueBlue}</span></div>
+        <div class="tier-stat-num">${summary.blue}</div>
+        <div class="tier-stat-sub">长时记忆熟词，低频抽检防退化</div>
+      </button>
+    </div>
+
+    ${previewSectionHtml}
+
+    <details class="science-details">
+      <summary>
+        <span>📘 5 色记忆曲线与四桶抽词原理说明</span>
+        <span style="font-size: 0.78rem; color: var(--ink-muted);">展开查看 ▾</span>
+      </summary>
+      <div class="science-details-body">
+        <ul>
+          <li><strong>⚪ 新词首听写对 → 🟢 绿词</strong>（+3 天后进入冲蓝检验）；若听写时标了「犹豫」则先入 <strong>🟡 黄 2/3</strong>（+1 天）。</li>
+          <li><strong>🔴 红词（错词）3 阶跨天康复</strong>：第 1 次写对 → <strong>🟡 黄 1/3</strong>（+1 天）；到期写对 → <strong>🟡 黄 2/3</strong>（+3 天）；再次到期写对 → <strong>🟢 绿词</strong>（+7 天）。当天反复刷不会跳过跨天门控，杜绝短期记忆假象。</li>
+          <li><strong>🟢 绿词 → 🔵 蓝词（真会了）</strong>：绿词到期（至少间隔 3 天）再听写干脆写对，晋升蓝色并按 FSRS 稳定性拉长到 14→30→60+ 天；绿词或蓝词一旦没听出来，直接跌回 <strong>🔴 红词</strong>。</li>
+          <li><strong>50 词四桶动态配比</strong>：默认目标配比 <strong>红 30%（软上限 40% 保护心态）· 黄 30% · 绿 30% · 蓝 10%</strong>，某桶不足自动递补，桶内优先抽遗忘风险最高（可提取概率最低）的词，最后真乱序播报。</li>
+          <li><strong>⚠ 顽固词（Leech）</strong>：累计出错 ≥ 3 次会自动标记，建议抽 10 秒看词根/读音规律再听写。</li>
+        </ul>
+      </div>
+    </details>
+  `;
+
+  document.getElementById('srBackBtn')?.addEventListener('click', () => {
+    state.view = 'home';
+    render();
+  });
+
+  document.getElementById('srGoHomeBtn')?.addEventListener('click', () => {
+    state.view = 'home';
+    render();
+  });
+
+  appRoot.querySelectorAll('[data-open-tier]').forEach((card) => {
+    card.addEventListener('click', () => {
+      state.memoryFilterTier = card.dataset.openTier;
+      state.memoryFilterBookId = scopeBookId;
+      state.view = 'memory';
+      render();
+    });
+  });
+
+  appRoot.querySelectorAll('[data-sr-book]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.smartReviewBookId = btn.dataset.srBook;
+      renderSmartReview();
+    });
+  });
+
+  appRoot.querySelectorAll('[data-sr-size]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const raw = btn.dataset.srSize;
+      const val = raw === 'due' ? 'due' : Number(raw);
+      state.settings = store.saveSettings({ reviewBatchSize: val });
+      renderSmartReview();
+    });
+  });
+
+  document.getElementById('srCramToggle')?.addEventListener('change', (e) => {
+    state.settings = store.saveSettings({ reviewCramMode: e.target.checked });
+    renderSmartReview();
+  });
+
+  document.getElementById('enableCramQuickBtn')?.addEventListener('click', () => {
+    const nextSize = batchSize === 'due' ? 50 : batchSize;
+    state.settings = store.saveSettings({ reviewCramMode: true, reviewBatchSize: nextSize });
+    renderSmartReview();
+  });
+
+  document.getElementById('startSmartReviewBtn')?.addEventListener('click', () => {
+    const fresh = buildSmartReviewQueue(scopedRecords, {
+      targetCount: batchSize,
+      cramMode,
+      now: Date.now(),
+      shuffle: true,
+    });
+    if (!fresh.selected.length) {
+      showToast('当前没有可复习的词');
+      return;
+    }
+    const queue = fresh.selected.map((rec) =>
+      normalizeQueueItem(rec.meta, rec.bookId, rec.meta?.bookTitle || getBookTitleById(rec.bookId))
+    );
+    const scopeLabel = scopeBookId === 'all' ? '全库智能复习' : `${getBookTitleById(scopeBookId)} · 智能复习`;
+    launchDictation(queue, {
+      bookId: scopeBookId === 'all' ? 'smart_review' : scopeBookId,
+      bookTitle: scopeLabel,
+      bookBaseUrl: scopeBookId === 'all' ? '' : getBookBaseUrl(scopeBookId),
+      sectionIds: [],
+      label: `${scopeLabel}（${queue.length} 词混抽）`,
+      mode: 'smart_review',
+      returnView: 'smart_review',
     });
   });
 }
 
 // ==========================================
-// Global Mistake Notebook
+// 5-Color Memory Notebook (Upgraded Mistake Book)
 // ==========================================
 
-function renderMistakes() {
-  const allList = store.getMistakeList();
+function renderMemoryNotebook() {
+  const now = Date.now();
+  const allList = store.getMemoryList({ now });
   const bookMap = new Map();
-  for (const item of allList) {
-    if (!bookMap.has(item.bookId)) {
-      bookMap.set(item.bookId, item.bookTitle || item.bookId);
+  for (const rec of allList) {
+    if (!bookMap.has(rec.bookId)) {
+      bookMap.set(rec.bookId, getBookTitleById(rec.bookId));
     }
   }
 
-  const filterId = state.mistakeFilterBookId !== 'all' && !bookMap.has(state.mistakeFilterBookId)
-    ? 'all'
-    : state.mistakeFilterBookId;
-  state.mistakeFilterBookId = filterId;
+  const filterBookId =
+    state.memoryFilterBookId !== 'all' && !bookMap.has(state.memoryFilterBookId)
+      ? 'all'
+      : state.memoryFilterBookId;
+  state.memoryFilterBookId = filterBookId;
 
-  const visibleList = filterId === 'all' ? allList : allList.filter((m) => m.bookId === filterId);
+  const bookScoped = filterBookId === 'all' ? allList : allList.filter((r) => r.bookId === filterBookId);
+  const tabCounts = {
+    all: bookScoped.length,
+    red: bookScoped.filter((r) => r.tier === 'red').length,
+    yellow: bookScoped.filter((r) => r.tier === 'yellow').length,
+    green: bookScoped.filter((r) => r.tier === 'green').length,
+    blue: bookScoped.filter((r) => r.tier === 'blue').length,
+    leech: bookScoped.filter((r) => isLeech(r)).length,
+  };
+
+  let visibleList = bookScoped.filter((rec) => {
+    if (state.memoryFilterTier === 'all') return true;
+    if (state.memoryFilterTier === 'leech') return isLeech(rec);
+    return rec.tier === state.memoryFilterTier;
+  });
+
+  if (state.memorySort === 'recent') {
+    visibleList.sort((a, b) => (b.lastReviewAt || 0) - (a.lastReviewAt || 0));
+  } else if (state.memorySort === 'lapses') {
+    visibleList.sort((a, b) => (b.lapses || 0) - (a.lapses || 0) || computeUrgencyScore(b, now) - computeUrgencyScore(a, now));
+  } else {
+    visibleList.sort((a, b) => computeUrgencyScore(b, now) - computeUrgencyScore(a, now));
+  }
+
   const accent = state.settings.accent;
 
-  const filterChips = `
-    <div class="chip-row" style="margin-bottom: 16px;">
-      <button type="button" class="btn btn-secondary" data-filter-book="all" style="${filterId === 'all' ? 'border-color: var(--accent); background: var(--accent-soft); color: var(--accent);' : ''}">
-        全部 (${allList.length})
-      </button>
-      ${Array.from(bookMap.entries())
-        .map(([bid, title]) => {
-          const cnt = allList.filter((m) => m.bookId === bid).length;
-          const active = filterId === bid;
-          return `
-            <button type="button" class="btn btn-secondary" data-filter-book="${escapeHtml(bid)}" style="${active ? 'border-color: var(--accent); background: var(--accent-soft); color: var(--accent);' : ''}">
-              ${escapeHtml(title)} (${cnt})
-            </button>
-          `;
-        })
-        .join('')}
+  const tierTabsHtml = `
+    <div class="filter-tabs">
+      <button type="button" class="filter-tab ${state.memoryFilterTier === 'all' ? 'active' : ''}" data-m-tier="all">全部 (${tabCounts.all})</button>
+      <button type="button" class="filter-tab red ${state.memoryFilterTier === 'red' ? 'active' : ''}" data-m-tier="red">🔴 错词 (${tabCounts.red})</button>
+      <button type="button" class="filter-tab yellow ${state.memoryFilterTier === 'yellow' ? 'active' : ''}" data-m-tier="yellow">🟡 巩固 (${tabCounts.yellow})</button>
+      <button type="button" class="filter-tab green ${state.memoryFilterTier === 'green' ? 'active' : ''}" data-m-tier="green">🟢 掌握 (${tabCounts.green})</button>
+      <button type="button" class="filter-tab blue ${state.memoryFilterTier === 'blue' ? 'active' : ''}" data-m-tier="blue">🔵 真会 (${tabCounts.blue})</button>
+      ${
+        tabCounts.leech > 0
+          ? `<button type="button" class="filter-tab red ${state.memoryFilterTier === 'leech' ? 'active' : ''}" data-m-tier="leech">⚠ 顽固词 (${tabCounts.leech})</button>`
+          : ''
+      }
     </div>
   `;
 
+  const bookFilterHtml =
+    bookMap.size > 1
+      ? `
+        <div class="chip-row">
+          <button type="button" class="filter-tab ${filterBookId === 'all' ? 'active' : ''}" data-m-book="all">全部词书</button>
+          ${Array.from(bookMap.entries())
+            .map(
+              ([bid, title]) => `
+                <button type="button" class="filter-tab ${filterBookId === bid ? 'active' : ''}" data-m-book="${escapeHtml(bid)}">
+                  ${escapeHtml(title)}
+                </button>
+              `
+            )
+            .join('')}
+        </div>
+      `
+      : '<div></div>';
+
   const rowsHtml = visibleList.length
     ? visibleList
-        .map((item, idx) => {
+        .map((rec, idx) => {
+          const item = rec.meta || {};
           const ipa = accent === 'uk' ? item.phonetic_uk || item.phonetic_us : item.phonetic_us || item.phonetic_uk;
+          const retPct = Math.round(getWordRetrievability(rec, now) * 100);
+          const dueText = formatDueText(rec, now);
+          const dueCls = rec.tier === 'red' || dueText.startsWith('已超期') ? 'overdue' : dueText === '今日到期' ? 'today' : '';
+          const compositeId = `${rec.bookId}::${rec.wordId}`;
+
           return `
             <div class="answer-row">
               <span class="answer-index">${idx + 1}</span>
               <div class="answer-body">
                 <div class="answer-head">
-                  <span class="answer-word">${escapeHtml(item.word)}</span>
+                  <span class="answer-word">${escapeHtml(item.word || rec.wordId)}</span>
                   ${ipa ? `<span class="answer-ipa">${escapeHtml(ipa)}</span>` : ''}
-                  <span class="chip danger">错 ${item.wrongCount || 1} 次</span>
+                  <span class="tier-pill ${rec.tier}">${escapeHtml(formatTierBadge(rec))}</span>
+                  ${isLeech(rec) ? `<span class="leech-chip">⚠ 顽固词 (错 ${rec.lapses} 次)</span>` : ''}
                 </div>
                 <div class="answer-meaning">
                   ${item.pos ? `<strong>${escapeHtml(item.pos)}</strong> ` : ''}${escapeHtml(item.meaning || '')}
                 </div>
-                <div class="answer-note" style="color: var(--ink-muted);">
-                  ${escapeHtml(item.bookTitle || item.bookId)}${item.sectionTitle ? ` · ${escapeHtml(item.sectionTitle)}` : ''}
+                <div class="mem-meta-row">
+                  <span class="due-tag ${dueCls}">${escapeHtml(dueText)}</span>
+                  <span>记忆度 ${retPct}%</span>
+                  <span>稳定性 ${(rec.stability || 0).toFixed(1)}天</span>
+                  <span>练 ${rec.reps || 0} 次 · 错 ${rec.lapses || 0} 次</span>
+                  <span>${escapeHtml(item.bookTitle || rec.bookId)}${item.sectionTitle ? ` · ${escapeHtml(item.sectionTitle)}` : ''}</span>
                 </div>
               </div>
               <div class="answer-actions">
                 <button class="icon-btn" type="button" data-m-play="${idx}" title="听发音">🔊</button>
-                <button class="btn btn-secondary" type="button" data-m-remove="${escapeHtml(item.bookId)}::${escapeHtml(item.wordId || item.id)}" style="padding: 8px 12px; font-size: 0.82rem;">
-                  移出
+                ${
+                  rec.tier !== 'red'
+                    ? `<button class="btn btn-secondary" type="button" data-m-demote="${escapeHtml(compositeId)}" style="padding: 7px 10px; font-size: 0.78rem;">降为红词</button>`
+                    : ''
+                }
+                <button class="btn btn-secondary" type="button" data-m-reset="${escapeHtml(compositeId)}" style="padding: 7px 10px; font-size: 0.78rem;">
+                  重置
                 </button>
               </div>
             </div>
@@ -1193,45 +1840,91 @@ function renderMistakes() {
         .join('')
     : `
       <div class="card empty-state">
-        <h3>错词本空空如也</h3>
-        <p>听写核对时点击「标错」的单词会自动归集到这里，方便集中乱序攻克。</p>
+        <h3>当前筛选下还没有单词</h3>
+        <p>${allList.length === 0 ? '完成一轮听写并点击「确认批改」后，所有单词的红/黄/绿/蓝记忆状态会自动归档到这里。' : '切换上方颜色标签可查看其他层级的单词。'}</p>
       </div>
     `;
 
+  const tierTitleMap = {
+    all: '全部已听词',
+    red: '红词（错词本）',
+    yellow: '黄词（巩固中）',
+    green: '绿词（已掌握）',
+    blue: '蓝词（真会了）',
+    leech: '顽固词',
+  };
+
   appRoot.innerHTML = `
-    <button class="back-link" type="button" id="mistakesBackBtn">← 返回书架</button>
+    <button class="back-link" type="button" id="memoryBackBtn">← 返回书架</button>
     <section class="page-header">
       <div>
-        <h1 class="page-title">错词本</h1>
-        <p class="page-subtitle">集中保存历次听写标错的单词与短语，一键重新乱序听写直到清零。</p>
+        <h1 class="page-title">5 色记忆本 & 错词本</h1>
+        <p class="page-subtitle">按红/黄/绿/蓝追踪每个词的 FSRS 稳定性与到期时间，支持一键抽任意颜色专项乱序听写。</p>
       </div>
-      <button class="btn btn-warm" type="button" id="drillAllMistakesBtn" ${visibleList.length === 0 ? 'disabled' : ''}>
-        乱序听写当前错词 (${visibleList.length})
-      </button>
+      <div class="hero-actions">
+        <button class="btn btn-secondary" type="button" id="memGoSmartReviewBtn">去智能复习</button>
+        <button class="btn btn-warm" type="button" id="drillFilteredMemoryBtn" ${visibleList.length === 0 ? 'disabled' : ''}>
+          乱序听写当前筛选 (${visibleList.length})
+        </button>
+      </div>
     </section>
 
-    ${allList.length > 0 ? filterChips : ''}
+    ${tierTabsHtml}
+
+    ${
+      allList.length > 0
+        ? `
+          <div class="toolbar-row">
+            ${bookFilterHtml}
+            <select class="sort-select" id="memorySortSelect" aria-label="排序方式">
+              <option value="urgency" ${state.memorySort === 'urgency' ? 'selected' : ''}>按遗忘风险最高排序</option>
+              <option value="recent" ${state.memorySort === 'recent' ? 'selected' : ''}>按最近听写排序</option>
+              <option value="lapses" ${state.memorySort === 'lapses' ? 'selected' : ''}>按历史出错最多排序</option>
+            </select>
+          </div>
+        `
+        : ''
+    }
+
     <div class="answer-list">${rowsHtml}</div>
   `;
 
-  document.getElementById('mistakesBackBtn')?.addEventListener('click', () => {
+  document.getElementById('memoryBackBtn')?.addEventListener('click', () => {
     state.view = 'home';
     render();
   });
 
-  appRoot.querySelectorAll('[data-filter-book]').forEach((btn) => {
+  document.getElementById('memGoSmartReviewBtn')?.addEventListener('click', () => {
+    state.smartReviewBookId = filterBookId;
+    state.view = 'smart_review';
+    render();
+  });
+
+  appRoot.querySelectorAll('[data-m-tier]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.mistakeFilterBookId = btn.dataset.filterBook;
-      renderMistakes();
+      state.memoryFilterTier = btn.dataset.mTier;
+      renderMemoryNotebook();
     });
+  });
+
+  appRoot.querySelectorAll('[data-m-book]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.memoryFilterBookId = btn.dataset.mBook;
+      renderMemoryNotebook();
+    });
+  });
+
+  document.getElementById('memorySortSelect')?.addEventListener('change', (e) => {
+    state.memorySort = e.target.value;
+    renderMemoryNotebook();
   });
 
   appRoot.querySelectorAll('[data-m-play]').forEach((btn) => {
     btn.addEventListener('click', () => {
       audio.unlock();
-      const item = visibleList[Number(btn.dataset.mPlay)];
-      if (item) {
-        audio.playWord(item, getBookBaseUrl(item.bookId), {
+      const rec = visibleList[Number(btn.dataset.mPlay)];
+      if (rec) {
+        audio.playWord(rec.meta, getBookBaseUrl(rec.bookId), {
           accent: state.settings.accent,
           rate: state.settings.rate,
         });
@@ -1239,31 +1932,42 @@ function renderMistakes() {
     });
   });
 
-  appRoot.querySelectorAll('[data-m-remove]').forEach((btn) => {
+  appRoot.querySelectorAll('[data-m-demote]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const [bookId, wordId] = btn.dataset.mRemove.split('::');
-      store.unmarkWrong(bookId, wordId);
+      const [bookId, wordId] = btn.dataset.mDemote.split('::');
+      store.demoteWordToRed(bookId, wordId);
       updateGlobalBadges();
-      showToast('已从错词本移出');
-      renderMistakes();
+      showToast('已降回 🔴 错词本');
+      renderMemoryNotebook();
     });
   });
 
-  document.getElementById('drillAllMistakesBtn')?.addEventListener('click', () => {
+  appRoot.querySelectorAll('[data-m-reset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const [bookId, wordId] = btn.dataset.mReset.split('::');
+      store.resetWordMemory(bookId, wordId);
+      updateGlobalBadges();
+      showToast('已重置为未听写状态');
+      renderMemoryNotebook();
+    });
+  });
+
+  document.getElementById('drillFilteredMemoryBtn')?.addEventListener('click', () => {
+    if (!visibleList.length) return;
     const queue = shuffleArray(
-      visibleList.map((m) => ({
-        ...m,
-        id: m.wordId || m.id,
-        _bookBaseUrl: getBookBaseUrl(m.bookId),
-      }))
+      visibleList.map((rec) =>
+        normalizeQueueItem(rec.meta, rec.bookId, rec.meta?.bookTitle || getBookTitleById(rec.bookId))
+      )
     );
+    const tierName = tierTitleMap[state.memoryFilterTier] || '专项';
     launchDictation(queue, {
-      bookId: filterId === 'all' ? 'mistakes' : filterId,
-      bookTitle: filterId === 'all' ? '全部错词本' : bookMap.get(filterId) || filterId,
-      bookBaseUrl: filterId === 'all' ? '' : getBookBaseUrl(filterId),
+      bookId: filterBookId === 'all' ? 'memory_drill' : filterBookId,
+      bookTitle: filterBookId === 'all' ? '记忆本专项' : getBookTitleById(filterBookId),
+      bookBaseUrl: filterBookId === 'all' ? '' : getBookBaseUrl(filterBookId),
       sectionIds: [],
-      label: filterId === 'all' ? '错词本专项听写' : `${bookMap.get(filterId)} · 错词专项`,
-      isMistakeDrill: true,
+      label: `${tierName}专项听写（${queue.length} 词）`,
+      mode: 'memory_drill',
+      returnView: 'memory',
     });
   });
 }
@@ -1279,9 +1983,15 @@ function setupGlobalEvents() {
     render();
   });
 
-  document.getElementById('navMistakesBtn')?.addEventListener('click', () => {
+  navSmartReviewBtn?.addEventListener('click', () => {
     engine.stop();
-    state.view = 'mistakes';
+    state.view = 'smart_review';
+    render();
+  });
+
+  navMemoryBtn?.addEventListener('click', () => {
+    engine.stop();
+    state.view = 'memory';
     render();
   });
 
@@ -1334,7 +2044,7 @@ function setupGlobalEvents() {
       store.importBackupJson(backupTextarea.value);
       state.settings = store.getSettings();
       backupModal.close();
-      showToast('学习记录与错词本已合并导入');
+      showToast('记忆曲线与错词记录已合并导入');
       render();
     } catch (err) {
       showToast(`导入失败：${err.message}`);
@@ -1342,7 +2052,7 @@ function setupGlobalEvents() {
   });
 
   document.getElementById('clearLocalDataBtn')?.addEventListener('click', () => {
-    if (!window.confirm('确认清空本机所有错词本、练习统计和自定义偏好吗？')) return;
+    if (!window.confirm('确认清空本机所有记忆曲线、错词记录、练习统计和自定义偏好吗？')) return;
     store.clearAll();
     state.settings = store.getSettings();
     backupModal.close();
@@ -1350,7 +2060,6 @@ function setupGlobalEvents() {
     render();
   });
 
-  // Visibility auto-pause & WakeLock re-acquire
   document.addEventListener('visibilitychange', () => {
     if (state.view !== 'dictation') return;
     if (document.hidden) {
@@ -1363,7 +2072,6 @@ function setupGlobalEvents() {
     }
   });
 
-  // Keyboard shortcuts during live dictation
   document.addEventListener('keydown', (e) => {
     if (state.view !== 'dictation') return;
     if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;

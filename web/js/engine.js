@@ -35,11 +35,16 @@ export class DictationEngine {
       repeatCount: this.settings?.repeatCount || 2,
       writingTotalMs: this.writingTotalMs,
       writingRemainingMs: this.writingRemainingMs,
-      isFlagged: Boolean(this.queue[this.index] && this.flaggedIds.has(this.queue[this.index].id)),
+      isFlagged: Boolean(this.queue[this.index] && this.flaggedIds.has(this.getItemKey(this.queue[this.index]))),
       flaggedIds: new Set(this.flaggedIds),
       queue: this.queue,
       startedAt: this.startedAt,
     };
+  }
+
+  getItemKey(item) {
+    if (!item) return '';
+    return item._key || item.id;
   }
 
   emitState() {
@@ -269,10 +274,11 @@ export class DictationEngine {
   toggleFlag() {
     const item = this.queue[this.index];
     if (!item) return;
-    if (this.flaggedIds.has(item.id)) {
-      this.flaggedIds.delete(item.id);
+    const key = this.getItemKey(item);
+    if (this.flaggedIds.has(key)) {
+      this.flaggedIds.delete(key);
     } else {
-      this.flaggedIds.add(item.id);
+      this.flaggedIds.add(key);
     }
     this.emitState();
   }

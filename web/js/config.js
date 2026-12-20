@@ -3,6 +3,8 @@ export const STORAGE_KEYS = {
   mistakes: 'bobs_dictation_v1_mistakes',
   stats: 'bobs_dictation_v1_stats',
   theme: 'bobs_dictation_v1_theme',
+  memory: 'bobs_dictation_v2_memory',
+  history: 'bobs_dictation_v2_history',
 };
 
 export const DEFAULT_SETTINGS = {
@@ -20,6 +22,8 @@ export const DEFAULT_SETTINGS = {
   hintMode: 'confusable', // 'none' | 'confusable' | 'pos' | 'meaning'
   autoPauseHidden: true,
   limitCount: 0, // 0 = all words
+  reviewBatchSize: 50, // 20 | 30 | 50 | 'due'
+  reviewCramMode: false,
 };
 
 const PACE_MULTIPLIERS = {

@@ -1,4 +1,4 @@
-const CACHE_SHELL = 'bobs-dictation-shell-v2';
+const CACHE_SHELL = 'bobs-dictation-shell-v3';
 const CACHE_AUDIO = 'bobs-dictation-audio-v1';
 
 const SHELL_ASSETS = [
@@ -8,6 +8,7 @@ const SHELL_ASSETS = [
   './icon.svg',
   './manifest.webmanifest',
   './js/config.js',
+  './js/srs.js',
   './js/store.js',
   './js/audio.js',
   './js/engine.js',
