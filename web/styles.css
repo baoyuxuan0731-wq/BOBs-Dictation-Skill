@@ -215,6 +215,7 @@ button {
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface);
+  color: var(--ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -836,6 +837,14 @@ button {
   min-height: 52px;
 }
 
+.btn-sm {
+  padding: 7px 12px;
+  font-size: 0.82rem;
+  border-radius: 9px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .danger-text {
   color: var(--danger);
 }
@@ -1293,6 +1302,7 @@ kbd {
   border: none;
   padding: 0;
   background: transparent;
+  color: var(--ink);
   max-width: 520px;
   width: calc(100% - 28px);
 }
@@ -1304,6 +1314,7 @@ kbd {
 
 .modal-card {
   background: var(--surface);
+  color: var(--ink);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 20px;
@@ -1345,6 +1356,7 @@ kbd {
   border-radius: 10px;
   border: 1px solid var(--border-strong);
   background: var(--surface-2);
+  color: var(--ink);
   padding: 10px 12px;
   font-family: var(--font-mono);
   font-size: 0.78rem;
@@ -2106,5 +2118,415 @@ kbd {
     text-align: center;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+}
+
+/* ==========================================
+   Cloud Sync Pill, Modal Tabs & QR Pairing
+   ========================================== */
+
+.sync-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.sync-pill:hover {
+  border-color: var(--accent);
+}
+
+.sync-pill.is-syncing .sync-icon {
+  animation: syncPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes syncPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.sync-dot[data-status="unconfigured"] {
+  background: color-mix(in srgb, var(--ink-muted) 55%, transparent);
+}
+
+.sync-dot[data-status="synced"],
+.sync-dot[data-status="idle"] {
+  background: #16a34a;
+}
+
+.sync-dot[data-status="syncing"] {
+  background: #2563eb;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #2563eb 25%, transparent);
+}
+
+.sync-dot[data-status="dirty"],
+.sync-dot[data-status="offline"] {
+  background: #d97706;
+}
+
+.sync-dot[data-status="error"],
+.sync-dot[data-status="auth_error"] {
+  background: var(--danger);
+}
+
+.sync-modal-card {
+  max-height: min(88vh, 720px);
+  overflow-y: auto;
+}
+
+.modal-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.modal-tab-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  border-radius: 8px;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.modal-tab-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.sync-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sync-panel[hidden] {
+  display: none;
+}
+
+.sync-setup-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.sync-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.sync-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.sync-step-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.83rem;
+}
+
+.sync-step-body p {
+  margin: 0;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.sync-ext-link {
+  align-self: flex-start;
+  margin-top: 4px;
+  text-decoration: none;
+}
+
+.sync-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sync-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.sync-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.sync-input-row .sync-input {
+  flex: 1 1 auto;
+  width: auto;
+}
+
+.sync-input-row button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.sync-input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.sync-input:focus {
+  outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-color: var(--accent);
+}
+
+.sync-advanced {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.sync-advanced summary {
+  cursor: pointer;
+  user-select: none;
+}
+
+.sync-advanced-body {
+  margin-top: 8px;
+}
+
+.sync-connect-btn {
+  width: 100%;
+}
+
+.sync-privacy-note {
+  margin: 0;
+  font-size: 0.77rem;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.sync-alert {
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.sync-alert.error {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+}
+
+.sync-status-card {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sync-status-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sync-status-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+}
+
+.sync-time-tag {
+  font-size: 0.76rem;
+  font-family: var(--font-mono);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.sync-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+
+.sync-meta-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sync-meta-grid small {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.sync-meta-grid span,
+.sync-meta-grid a {
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sync-meta-grid a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.sync-meta-grid a:hover {
+  text-decoration: underline;
+}
+
+.sync-auto-hint {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.sync-qr-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.sync-qr-frame {
+  background: #ffffff;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  line-height: 0;
+  flex-shrink: 0;
+  margin: 0 auto;
+}
+
+.sync-qr-info {
+  flex: 1 1 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+}
+
+.sync-qr-info p {
+  margin: 0;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.sync-qr-warn {
+  font-size: 0.75rem !important;
+  color: var(--warm) !important;
+}
+
+.sync-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.sync-danger-details {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  text-align: right;
+}
+
+.sync-danger-details summary {
+  cursor: pointer;
+  user-select: none;
+}
+
+.sync-danger-body {
+  margin-top: 6px;
+}
+
+@media (max-width: 560px) {
+  .sync-pill {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+  .sync-pill .sync-label {
+    display: none;
+  }
+  .sync-pill .sync-dot {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 7px;
+    height: 7px;
+    box-shadow: 0 0 0 1.5px var(--surface);
+  }
+  .sync-meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

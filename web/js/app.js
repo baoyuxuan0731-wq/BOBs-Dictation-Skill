@@ -1,5 +1,7 @@
 import { computeWritingPauseMs, resolveDataBase, resolveLexId, shuffleArray } from './config.js';
 import { store } from './store.js';
+import { GITHUB_TOKEN_CREATE_URL, syncManager } from './sync.js';
+import { renderQrSvg } from './qr.js';
 import { DictationAudio } from './audio.js';
 import { DictationEngine } from './engine.js';
 import {
@@ -30,6 +32,13 @@ const navSmartReviewBtn = document.getElementById('navSmartReviewBtn');
 const navMemoryBtn = document.getElementById('navMemoryBtn');
 const backupModal = document.getElementById('backupModal');
 const backupTextarea = document.getElementById('backupTextarea');
+const syncBtn = document.getElementById('syncBtn');
+const syncStatusDot = document.getElementById('syncStatusDot');
+const syncStatusLabel = document.getElementById('syncStatusLabel');
+const cloudSyncPanel = document.getElementById('cloudSyncPanel');
+const localBackupPanel = document.getElementById('localBackupPanel');
+const modalTabCloudBtn = document.getElementById('modalTabCloudBtn');
+const modalTabBackupBtn = document.getElementById('modalTabBackupBtn');
 
 const audio = new DictationAudio();
 
@@ -59,6 +68,11 @@ const state = {
   sessionContext: null, // { bookId, bookTitle, bookBaseUrl, sectionIds, label, mode: 'section'|'smart_review'|'memory_drill' }
   peeking: false,
   lastReview: null,
+
+  // Cloud sync modal UI state
+  syncModalTab: 'cloud', // 'cloud' | 'backup'
+  showPairingQr: false,
+  showTokenPlain: false,
 };
 
 const engine = new DictationEngine(audio, {
@@ -173,6 +187,336 @@ async function loadBook(bookId) {
   state.booksCache.set(bookId, data);
   store.registerBookLexicon(data);
   return data;
+}
+
+let hydrationPromise = null;
+async function hydrateReferencedBooks() {
+  if (hydrationPromise) return hydrationPromise;
+  const needed = store.getUnhydratedBookIds();
+  const availableIds = new Set((state.index?.books || []).map((b) => b.id));
+  const toLoad = needed.filter((bid) => availableIds.has(bid) && !state.booksCache.has(bid));
+  if (!toLoad.length) return false;
+
+  hydrationPromise = (async () => {
+    let loadedAny = false;
+    await Promise.all(
+      toLoad.map(async (bid) => {
+        try {
+          await loadBook(bid);
+          loadedAny = true;
+        } catch {
+          // Ignore unreachable book while offline
+        }
+      })
+    );
+    return loadedAny;
+  })().finally(() => {
+    hydrationPromise = null;
+  });
+
+  const changed = await hydrationPromise;
+  if (changed && state.view !== 'dictation') {
+    render();
+  }
+  return changed;
+}
+
+function formatSyncTime(ts) {
+  if (!ts) return '尚未同步';
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 15) return '刚刚';
+  if (diffSec < 60) return `${diffSec} 秒前`;
+  const d = new Date(ts);
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) {
+    return `今天 ${hh}:${mm}`;
+  }
+  return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`;
+}
+
+function updateSyncIndicator(snap = syncManager.getState()) {
+  if (!syncStatusDot || !syncStatusLabel || !syncBtn) return;
+  syncStatusDot.dataset.status = snap.status;
+
+  let shortLabel = '云同步';
+  if (snap.status === 'syncing') shortLabel = '同步中';
+  else if (snap.status === 'synced') shortLabel = '已同步';
+  else if (snap.status === 'dirty') shortLabel = '待同步';
+  else if (snap.status === 'offline') shortLabel = '离线';
+  else if (snap.status === 'auth_error' || snap.status === 'error') shortLabel = '同步异常';
+  else if (snap.configured) shortLabel = '已连接';
+
+  syncStatusLabel.textContent = shortLabel;
+  const timeTip = snap.lastSyncedAt ? ` · 上次同步 ${formatSyncTime(snap.lastSyncedAt)}` : '';
+  syncBtn.title = `${snap.message}${timeTip}`;
+  syncBtn.classList.toggle('is-syncing', snap.status === 'syncing');
+}
+
+function setSyncModalTab(tab) {
+  state.syncModalTab = tab === 'backup' ? 'backup' : 'cloud';
+  const isCloud = state.syncModalTab === 'cloud';
+  modalTabCloudBtn?.classList.toggle('active', isCloud);
+  modalTabCloudBtn?.setAttribute('aria-selected', String(isCloud));
+  modalTabBackupBtn?.classList.toggle('active', !isCloud);
+  modalTabBackupBtn?.setAttribute('aria-selected', String(!isCloud));
+  if (cloudSyncPanel) cloudSyncPanel.hidden = !isCloud;
+  if (localBackupPanel) localBackupPanel.hidden = isCloud;
+  if (isCloud) {
+    renderCloudSyncModal();
+  } else if (backupTextarea) {
+    backupTextarea.value = store.exportBackupJson();
+  }
+}
+
+function renderCloudSyncModal() {
+  if (!cloudSyncPanel) return;
+  const snap = syncManager.getState();
+
+  if (!snap.configured) {
+    const prevToken = document.getElementById('syncTokenInput')?.value || '';
+    const prevGistId = document.getElementById('syncGistIdInput')?.value || '';
+    const isBusy = snap.status === 'syncing';
+
+    cloudSyncPanel.innerHTML = `
+      <div class="sync-setup-steps">
+        <div class="sync-step">
+          <span class="sync-step-num">1</span>
+          <div class="sync-step-body">
+            <strong>生成专用 GitHub Token（只需一次）</strong>
+            <p>点下方按钮已自动预填名称并只勾选 <code>gist</code> 权限（不接触任何仓库），拉到底点 <strong>Generate token</strong> 并复制。</p>
+            <a class="btn btn-secondary btn-sm sync-ext-link" href="${GITHUB_TOKEN_CREATE_URL}" target="_blank" rel="noopener noreferrer">
+              前往 GitHub 一键生成 gist Token ↗
+            </a>
+          </div>
+        </div>
+        <div class="sync-step">
+          <span class="sync-step-num">2</span>
+          <div class="sync-step-body">
+            <strong>粘贴 Token 自动建档并同步</strong>
+            <p>首次连接会自动创建你的私有（Secret）Gist 存档；之后电脑可弹出二维码，手机一扫即永久绑定。</p>
+          </div>
+        </div>
+      </div>
+
+      ${snap.lastError ? `<div class="sync-alert error">${escapeHtml(snap.lastError)}</div>` : ''}
+
+      <div class="sync-form">
+        <label class="sync-field">
+          <span>GitHub Token（仅需 <code>gist</code> 权限）</span>
+          <div class="sync-input-row">
+            <input
+              id="syncTokenInput"
+              class="sync-input"
+              type="${state.showTokenPlain ? 'text' : 'password'}"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="粘贴 ghp_... 或 github_pat_..."
+              value="${escapeHtml(prevToken)}"
+            />
+            <button class="btn btn-ghost btn-sm" id="syncToggleTokenBtn" type="button">
+              ${state.showTokenPlain ? '隐藏' : '显示'}
+            </button>
+          </div>
+        </label>
+
+        <details class="sync-advanced">
+          <summary>高级选项：手动指定已有 Gist ID（通常留空自动识别）</summary>
+          <div class="sync-advanced-body">
+            <input
+              id="syncGistIdInput"
+              class="sync-input"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="留空则自动查找或创建私有存档"
+              value="${escapeHtml(prevGistId)}"
+            />
+          </div>
+        </details>
+
+        <button class="btn btn-primary sync-connect-btn" id="syncConnectBtn" type="button" ${isBusy ? 'disabled' : ''}>
+          ${isBusy ? '正在连接 GitHub…' : '连接并自动同步'}
+        </button>
+
+        <p class="sync-privacy-note">
+          🔒 Token 仅保存在你当前浏览器本地，不会随 JSON 备份导出；进度保存在你的 GitHub 私有 Gist 中，外界不可见。
+        </p>
+      </div>
+    `;
+
+    document.getElementById('syncToggleTokenBtn')?.addEventListener('click', () => {
+      state.showTokenPlain = !state.showTokenPlain;
+      const input = document.getElementById('syncTokenInput');
+      if (input) input.type = state.showTokenPlain ? 'text' : 'password';
+      const btn = document.getElementById('syncToggleTokenBtn');
+      if (btn) btn.textContent = state.showTokenPlain ? '隐藏' : '显示';
+    });
+
+    document.getElementById('syncConnectBtn')?.addEventListener('click', async () => {
+      const tokenVal = document.getElementById('syncTokenInput')?.value.trim() || '';
+      const gistVal = document.getElementById('syncGistIdInput')?.value.trim() || '';
+      if (!tokenVal) {
+        showToast('请先粘贴 GitHub Token');
+        document.getElementById('syncTokenInput')?.focus();
+        return;
+      }
+      try {
+        const res = await syncManager.connect({ token: tokenVal, gistId: gistVal });
+        state.showPairingQr = false;
+        showToast(
+          res.createdNew
+            ? `云同步已开启 (@${res.login})，已创建私有存档`
+            : `已绑定 @${res.login} 并合并云端进度`
+        );
+        await hydrateReferencedBooks();
+        renderCloudSyncModal();
+        if (state.view !== 'dictation') render();
+      } catch (err) {
+        showToast(err.message);
+        renderCloudSyncModal();
+      }
+    });
+    return;
+  }
+
+  // Connected Dashboard
+  const trackedCount = Object.keys(store.getAllMemory()).length;
+  const isBusy = snap.status === 'syncing';
+  const gistShort = snap.gistId.length > 12 ? `${snap.gistId.slice(0, 6)}…${snap.gistId.slice(-4)}` : snap.gistId;
+  const gistUrl = `https://gist.github.com/${encodeURIComponent(snap.gistId)}`;
+
+  let qrHtml = '';
+  let pairUrl = '';
+  if (state.showPairingQr) {
+    try {
+      pairUrl = syncManager.buildPairingUrl();
+      qrHtml = renderQrSvg(pairUrl, { level: 'L', quietZone: 4, sizePx: 206 });
+    } catch (err) {
+      qrHtml = `<p class="sync-alert error">${escapeHtml(err.message)}</p>`;
+    }
+  }
+
+  cloudSyncPanel.innerHTML = `
+    <div class="sync-status-card" data-status="${escapeHtml(snap.status)}">
+      <div class="sync-status-top">
+        <div class="sync-status-title">
+          <span class="sync-dot" data-status="${escapeHtml(snap.status)}"></span>
+          <strong>${escapeHtml(snap.message)}</strong>
+        </div>
+        <span class="sync-time-tag">${escapeHtml(formatSyncTime(snap.lastSyncedAt))}</span>
+      </div>
+      <div class="sync-meta-grid">
+        <div>
+          <small>GitHub 账号</small>
+          <span>${snap.login ? `@${escapeHtml(snap.login)}` : '已授权'}</span>
+        </div>
+        <div>
+          <small>已同步词条</small>
+          <span>${trackedCount} 词</span>
+        </div>
+        <div>
+          <small>私有 Gist</small>
+          <a href="${gistUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(gistShort)} ↗</a>
+        </div>
+      </div>
+      <p class="sync-auto-hint">打开网页自动拉取合并 · 每次批改自动推送 · 断网自动排队补推</p>
+    </div>
+
+    ${snap.lastError ? `<div class="sync-alert error">${escapeHtml(snap.lastError)}</div>` : ''}
+
+    <div class="modal-actions-row">
+      <button class="btn btn-primary" id="syncNowBtn" type="button" ${isBusy ? 'disabled' : ''}>
+        ${isBusy ? '同步中…' : '立即双向同步'}
+      </button>
+      <button class="btn btn-secondary" id="syncToggleQrBtn" type="button">
+        ${state.showPairingQr ? '收起手机二维码' : '手机扫码绑定'}
+      </button>
+    </div>
+
+    ${
+      state.showPairingQr
+        ? `
+      <div class="sync-qr-box" id="syncPairingBox">
+        <div class="sync-qr-frame">${qrHtml}</div>
+        <div class="sync-qr-info">
+          <strong>用手机相机或浏览器扫码直接绑定</strong>
+          <p>扫码打开后会自动合并本机与云端进度，并立即从地址栏清除密钥。</p>
+          <div class="modal-actions-row">
+            <button class="btn btn-secondary btn-sm" id="syncCopyPairLinkBtn" type="button">
+              复制配对链接（发微信文件传输助手）
+            </button>
+          </div>
+          <p class="sync-qr-warn">⚠ 二维码与链接含你的 Gist 密钥，请仅用于自己的设备，勿发给他人。</p>
+        </div>
+      </div>
+    `
+        : ''
+    }
+
+    <div class="sync-footer-bar">
+      <button class="btn btn-ghost btn-sm" id="syncDisconnectBtn" type="button">断开本机同步</button>
+      <details class="sync-danger-details">
+        <summary>更多操作</summary>
+        <div class="sync-danger-body">
+          <button class="btn btn-ghost btn-sm danger-text" id="syncForcePushBtn" type="button" ${isBusy ? 'disabled' : ''}>
+            用本机进度强制覆盖云端
+          </button>
+        </div>
+      </details>
+    </div>
+  `;
+
+  document.getElementById('syncNowBtn')?.addEventListener('click', async () => {
+    try {
+      const res = await syncManager.syncNow({ reason: 'manual' });
+      if (res.changedLocal) {
+        await hydrateReferencedBooks();
+        if (state.view !== 'dictation') render();
+      }
+      showToast(syncManager.getState().message);
+      renderCloudSyncModal();
+    } catch (err) {
+      showToast(err.message);
+      renderCloudSyncModal();
+    }
+  });
+
+  document.getElementById('syncToggleQrBtn')?.addEventListener('click', () => {
+    state.showPairingQr = !state.showPairingQr;
+    renderCloudSyncModal();
+  });
+
+  document.getElementById('syncCopyPairLinkBtn')?.addEventListener('click', async () => {
+    try {
+      const url = pairUrl || syncManager.buildPairingUrl();
+      await navigator.clipboard.writeText(url);
+      showToast('已复制配对链接，可在手机浏览器打开自动绑定');
+    } catch {
+      showToast('复制失败，请使用手机直接扫码');
+    }
+  });
+
+  document.getElementById('syncDisconnectBtn')?.addEventListener('click', () => {
+    if (!window.confirm('确认断开本机的云端同步吗？（不会删除本机进度，也不会删除 GitHub 私有存档）')) return;
+    state.showPairingQr = false;
+    syncManager.disconnect();
+    showToast('已断开本机云同步');
+    renderCloudSyncModal();
+  });
+
+  document.getElementById('syncForcePushBtn')?.addEventListener('click', async () => {
+    if (!window.confirm('⚠️ 确认用当前设备的进度【强制覆盖】云端存档吗？云端里本机没有的词条记录将被替换。')) return;
+    try {
+      await syncManager.syncNow({ reason: 'force_push', forcePush: true });
+      showToast('已用本机进度覆盖云端存档');
+      renderCloudSyncModal();
+    } catch (err) {
+      showToast(err.message);
+      renderCloudSyncModal();
+    }
+  });
 }
 
 /**
@@ -2094,12 +2438,14 @@ function setupGlobalEvents() {
     engine.stop();
     state.view = 'smart_review';
     render();
+    hydrateReferencedBooks();
   });
 
   navMemoryBtn?.addEventListener('click', () => {
     engine.stop();
     state.view = 'memory';
     render();
+    hydrateReferencedBooks();
   });
 
   document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
@@ -2109,14 +2455,47 @@ function setupGlobalEvents() {
     applyTheme(next);
   });
 
-  // Backup modal
-  document.getElementById('backupBtn')?.addEventListener('click', () => {
-    backupTextarea.value = store.exportBackupJson();
+  // Cloud Sync & Backup modal
+  syncBtn?.addEventListener('click', () => {
+    setSyncModalTab(state.syncModalTab || 'cloud');
     backupModal.showModal();
   });
-  document.getElementById('closeBackupModalBtn')?.addEventListener('click', () => backupModal.close());
+  modalTabCloudBtn?.addEventListener('click', () => setSyncModalTab('cloud'));
+  modalTabBackupBtn?.addEventListener('click', () => setSyncModalTab('backup'));
+  document.getElementById('closeBackupModalBtn')?.addEventListener('click', () => {
+    state.showPairingQr = false;
+    backupModal.close();
+  });
   backupModal?.addEventListener('click', (e) => {
-    if (e.target === backupModal) backupModal.close();
+    if (e.target === backupModal) {
+      state.showPairingQr = false;
+      backupModal.close();
+    }
+  });
+
+  // Auto-sync hooks on store changes and sync status updates
+  store.subscribe(({ reason }) => {
+    if (reason === 'cloud_merge' || reason === 'local_clear') return;
+    syncManager.scheduleAutoSync(reason);
+  });
+
+  syncManager.subscribe((snap) => {
+    updateSyncIndicator(snap);
+    if (backupModal?.open && state.syncModalTab === 'cloud' && snap.configured) {
+      renderCloudSyncModal();
+    }
+    if (snap.syncCompleted && snap.changedLocal) {
+      state.settings = store.getSettings();
+      updateGlobalBadges();
+      hydrateReferencedBooks();
+      if (state.view !== 'dictation') {
+        render();
+      }
+    }
+  });
+
+  window.addEventListener('online', () => {
+    syncManager.maybePullOnFocus();
   });
 
   document.getElementById('exportCopyBtn')?.addEventListener('click', async () => {
@@ -2159,7 +2538,10 @@ function setupGlobalEvents() {
   });
 
   document.getElementById('clearLocalDataBtn')?.addEventListener('click', () => {
-    if (!window.confirm('确认清空本机所有记忆曲线、错词记录、练习统计和自定义偏好吗？')) return;
+    const cloudHint = syncManager.isConfigured()
+      ? '\n\n（注意：只会清空本机浏览器记录，不会删除你的 GitHub 云端存档。）'
+      : '';
+    if (!window.confirm(`确认清空本机所有记忆曲线、错词记录、练习统计和自定义偏好吗？${cloudHint}`)) return;
     store.clearAll();
     state.settings = store.getSettings();
     backupModal.close();
@@ -2168,14 +2550,19 @@ function setupGlobalEvents() {
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (state.view !== 'dictation') return;
-    if (document.hidden) {
-      if (state.settings.autoPauseHidden && engine.phase !== 'paused' && engine.phase !== 'finished') {
-        engine.pause();
-        showToast('切到后台已自动暂停');
+    if (state.view === 'dictation') {
+      if (document.hidden) {
+        if (state.settings.autoPauseHidden && engine.phase !== 'paused' && engine.phase !== 'finished') {
+          engine.pause();
+          showToast('切到后台已自动暂停');
+        }
+      } else if (engine.phase !== 'paused' && engine.phase !== 'finished') {
+        audio.acquireWakeLock();
       }
-    } else if (engine.phase !== 'paused' && engine.phase !== 'finished') {
-      audio.acquireWakeLock();
+      return;
+    }
+    if (!document.hidden) {
+      syncManager.maybePullOnFocus();
     }
   });
 
@@ -2215,7 +2602,9 @@ function setupGlobalEvents() {
 
 async function init() {
   applyTheme(store.getTheme());
+  const pairing = syncManager.consumePairingHash();
   setupGlobalEvents();
+  updateSyncIndicator();
 
   if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -2227,6 +2616,31 @@ async function init() {
     state.index = resolved.index;
     audio.setDataBase(state.dataBase);
     render();
+
+    if (pairing?.invalid) {
+      showToast('扫码配对链接格式无效，请在已绑定设备上重新生成');
+    } else if (pairing?.token && pairing?.gistId) {
+      showToast('已识别扫码配对，正在连接云端并合并进度…');
+      syncManager
+        .connect({ token: pairing.token, gistId: pairing.gistId })
+        .then(async (res) => {
+          showToast(`已绑定 @${res.login || 'GitHub'}，多端进度已自动合并`);
+          await hydrateReferencedBooks();
+          if (state.view !== 'dictation') render();
+        })
+        .catch((err) => {
+          showToast(`扫码绑定失败：${err.message}`);
+        });
+    } else if (syncManager.isConfigured()) {
+      syncManager
+        .syncNow({ reason: 'startup' })
+        .then((res) => {
+          if (res?.changedLocal) {
+            hydrateReferencedBooks();
+          }
+        })
+        .catch(() => {});
+    }
   } catch (err) {
     appRoot.innerHTML = `
       <div class="card empty-state">

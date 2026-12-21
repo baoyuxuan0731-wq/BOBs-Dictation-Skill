@@ -6,6 +6,9 @@ export const STORAGE_KEYS = {
   memoryV2: 'bobs_dictation_v2_memory',
   memory: 'bobs_dictation_v3_lex_memory',
   history: 'bobs_dictation_v2_history',
+  tombstones: 'bobs_dictation_v3_tombstones',
+  syncMeta: 'bobs_dictation_v1_sync_meta',
+  syncConfig: 'bobs_dictation_v1_sync_config',
 };
 
 export const DEFAULT_SETTINGS = {
@@ -106,6 +109,16 @@ export function resolveLexId(item) {
   if (!item) return '';
   if (item.lexId && typeof item.lexId === 'string') return item.lexId;
   return makeLexId(item.word || item.id || '', item.tts_text || '');
+}
+
+/**
+ * Derive shared global audio pool relative path (matches scripts/lexicon.py).
+ */
+export function audioPoolRelPath(accent, lexId) {
+  const body = lexId.startsWith('lex-') ? lexId.slice(4) : lexId;
+  const first = body[0] || '_';
+  const bucket = first >= 'a' && first <= 'z' ? first : '_';
+  return `audio_pool/${accent}/${bucket}/${lexId}.mp3`;
 }
 
 /**
